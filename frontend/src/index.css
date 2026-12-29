@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* Design tokens. Change the look here. */
+@theme {
+  --color-accent: #1d5c8f;
+  /* Only for errors and destructive actions. */
+  --color-danger: #a12622;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-white text-neutral-900;
+    overflow-wrap: break-word;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
