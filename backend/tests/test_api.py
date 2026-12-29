@@ -98,3 +98,11 @@ def test_csv_formula_is_neutralised(world):
     c, a, a_id, _, b_id, url = world
     c.post(url + "/expenses", json=expense(a_id, b_id, description="=1+1"), headers=a)
     assert "'=1+1" in c.get(url + "/export.csv", headers=a).text
+
+
+def test_a_burst_larger_than_the_connection_pool_succeeds(world):
+    c, a, *_, url = world
+    paths = ["", "/expenses", "/balances", "/settlements", "/activity"] * 16
+    with ThreadPoolExecutor(40) as pool:
+        codes = list(pool.map(lambda p: c.get(url + p, headers=a).status_code, paths))
+    assert codes == [200] * len(paths)

@@ -1,11 +1,13 @@
 """Assemble the FastAPI application from a Settings object."""
 
+import asyncio
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
 from app.config import Settings
-from app.db import make_engine
+from app.db import MAX_CONNECTIONS, make_engine
 from app.errors import CatchAllErrors, register_error_handlers
 from app.ratelimit import RateLimiter
 from app.routers import auth, expenses, groups, reports, settlements
@@ -16,6 +18,7 @@ def create_app(settings: Settings) -> FastAPI:
     engine = make_engine(settings.database_url)
     app.state.settings = settings
     app.state.limiter = RateLimiter()
+    app.state.database_slots = asyncio.Semaphore(MAX_CONNECTIONS)
     app.state.engine = engine
     app.state.sessionmaker = sessionmaker(engine, expire_on_commit=False)
 

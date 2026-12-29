@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload
 
 from app.balances import equal_shares
 from app.deps import CurrentUser, DbDep, MemberGroup
@@ -73,10 +73,10 @@ def list_expenses(group: MemberGroup, db: DbDep) -> list[ExpenseOut]:
     rows = db.scalars(
         select(Expense)
         .where(Expense.group_id == group.id, Expense.deleted_at.is_(None))
-        .options(selectinload(Expense.shares))
+        .options(joinedload(Expense.shares))
         .order_by(Expense.spent_on.desc(), Expense.id.desc())
     )
-    return [_out(e) for e in rows]
+    return [_out(e) for e in rows.unique()]
 
 
 @router.post("", status_code=201)

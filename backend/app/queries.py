@@ -1,7 +1,7 @@
 """Small database helpers shared by several routers."""
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload
 
 from app.models import Activity, Expense, Group, Membership, Settlement, User
 
@@ -44,8 +44,8 @@ def net_balances(db: Session, group_id: int) -> dict[int, int]:
     expenses = db.scalars(
         select(Expense)
         .where(Expense.group_id == group_id, Expense.deleted_at.is_(None))
-        .options(selectinload(Expense.shares))
-    )
+        .options(joinedload(Expense.shares))
+    ).unique()
     for expense in expenses:
         net[expense.paid_by] += expense.amount_paise
         for share in expense.shares:

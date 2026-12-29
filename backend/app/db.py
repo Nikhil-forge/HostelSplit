@@ -4,6 +4,10 @@ from sqlalchemy import Engine, create_engine, event
 
 from app.config import is_sqlite
 
+POOL_SIZE = 5
+MAX_OVERFLOW = 10
+MAX_CONNECTIONS = POOL_SIZE + MAX_OVERFLOW
+
 
 def make_engine(url: str) -> Engine:
     if is_sqlite(url):
@@ -18,6 +22,8 @@ def make_engine(url: str) -> Engine:
     return create_engine(
         url,
         # Neon drops idle connections: test each one before use and retire old ones.
+        pool_size=POOL_SIZE,
+        max_overflow=MAX_OVERFLOW,
         pool_pre_ping=True,
         pool_recycle=300,
         connect_args={

@@ -41,7 +41,12 @@ export function draftFromExpense(expense: Expense): ExpenseDraft {
       .filter((share) => !custom || share.share_paise > 0)
       .map((share) => share.user_id),
     customShares: custom
-      ? Object.fromEntries(expense.shares.map((s) => [s.user_id, paiseToInput(s.share_paise)]))
+      ? Object.fromEntries(
+          expense.shares
+            // A zero share may belong to someone who left, and has no field to remove it.
+            .filter((s) => s.share_paise > 0)
+            .map((s) => [s.user_id, paiseToInput(s.share_paise)]),
+        )
       : {},
   };
 }

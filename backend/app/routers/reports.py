@@ -3,7 +3,7 @@ import io
 
 from fastapi import APIRouter, Response
 from sqlalchemy import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload
 
 from app.balances import simplify
 from app.deps import DbDep, MemberGroup
@@ -62,10 +62,10 @@ def export_csv(group: MemberGroup, db: DbDep) -> Response:
     rows = db.scalars(
         select(Expense)
         .where(Expense.group_id == group.id, Expense.deleted_at.is_(None))
-        .options(selectinload(Expense.shares))
+        .options(joinedload(Expense.shares))
         .order_by(Expense.spent_on, Expense.id)
     )
-    for e in rows:
+    for e in rows.unique():
         shares = {s.user_id: s.share_paise for s in e.shares}
         writer.writerow(
             [e.spent_on, _safe(e.description), e.category, rupees(e.amount_paise),

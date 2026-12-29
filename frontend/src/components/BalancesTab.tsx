@@ -7,7 +7,7 @@ import { useSubmit } from '../hooks/useSubmit';
 import type { GroupData } from '../hooks/useGroupData';
 import { formatDateTime } from '../lib/date';
 import { formatPaise, paiseToInput } from '../lib/money';
-import { actionsFor } from '../lib/settlement';
+import { actionsFor, recentlyConfirmed } from '../lib/settlement';
 import type { PaymentDraft } from '../lib/settlement';
 import { betweenText, netText } from '../lib/text';
 import { Button, Empty, ErrorText, Field, inputClass } from './ui';
@@ -112,6 +112,12 @@ export function BalancesTab({ data, userId, reload, onNotice }: Props) {
               <p className="text-sm text-neutral-600">
                 {s.status === 'pending' ? 'waiting to be confirmed' : s.status} · {formatDateTime(s.created_at)}
               </p>
+              {actionsFor(s, userId).includes('confirm') &&
+                recentlyConfirmed(data.settlements, s.from_user_id, s.to_user_id) && (
+                  <p className="text-sm text-danger">
+                    A payment this way was already confirmed in the last week. Confirm only if this is different money.
+                  </p>
+                )}
               {actionsFor(s, userId).length > 0 && (
                 <div className="mt-1 flex gap-2">
                   {actionsFor(s, userId).map((action) => (
@@ -158,6 +164,7 @@ function PaymentForm(props: PaymentFormOptions) {
         This only records a payment made outside the app.
         {draft.direction === 'paid' && ' It counts once the receiver confirms it.'}
       </p>
+      {form.warning && !form.blocked && <p className="text-sm text-danger">{form.warning}</p>}
       <ErrorText>{form.blocked ?? form.error}</ErrorText>
       <div className="flex gap-2">
         <Button type="submit" variant="primary" disabled={form.busy || !!form.blocked}>Record</Button>

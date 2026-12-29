@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { draftToInput, newDraft } from './expense';
+import { draftFromExpense, draftToInput, newDraft } from './expense';
 import { todayLocal } from './date';
 
 const base = { ...newDraft([1, 2], 1), description: ' Dinner ', amount: '100' };
@@ -23,4 +23,14 @@ test('zero amounts and empty splits are refused', () => {
 
 test('today is the local calendar date', () => {
   expect(todayLocal(new Date(2026, 0, 5, 0, 30))).toBe('2026-01-05');
+});
+
+test('editing drops a zero share left by someone who has gone', () => {
+  const draft = draftFromExpense({
+    id: 1, description: 'Rent', amount_paise: 100, paid_by: 1, category: 'rent',
+    spent_on: '2026-12-29', split_type: 'custom', version: 1, created_by: 1,
+    created_at: '', updated_at: '',
+    shares: [{ user_id: 1, share_paise: 100 }, { user_id: 3, share_paise: 0 }],
+  });
+  expect(draftToInput(draft, [1, 2]).ok).toBe(true);
 });

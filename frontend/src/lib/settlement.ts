@@ -23,3 +23,20 @@ export const matchesPayment = (saved: Settlement, input: SettlementInput) =>
   saved.from_user_id === input.from_user_id &&
   saved.to_user_id === input.to_user_id &&
   saved.amount_paise === input.amount_paise;
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** A payment the same way round, confirmed in the last week: possibly the same money. */
+export const recentlyConfirmed = (
+  settlements: Settlement[],
+  fromId: number,
+  toId: number,
+  now: number = Date.now(),
+) =>
+  settlements.find(
+    (s) =>
+      s.status === 'confirmed' &&
+      s.from_user_id === fromId &&
+      s.to_user_id === toId &&
+      now - Date.parse(s.resolved_at ?? s.created_at) < WEEK_MS,
+  );

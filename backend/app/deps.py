@@ -1,6 +1,6 @@
 """Request dependencies: database session, signed-in user, group membership."""
 
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
@@ -21,7 +21,13 @@ def get_settings(request: Request) -> Settings:
     return request.app.state.settings
 
 
-def get_db(request: Request) -> Iterator[Session]:
+async def database_slot(request: Request) -> AsyncIterator[None]:
+    """Queue here, holding no thread, until a connection is sure to be free."""
+    async with request.app.state.database_slots:
+        yield
+
+
+def get_db(request: Request, _slot: Annotated[None, Depends(database_slot)]) -> Iterator[Session]:
     with request.app.state.sessionmaker() as session:
         yield session
 

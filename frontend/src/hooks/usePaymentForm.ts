@@ -4,7 +4,7 @@ import { api } from '../api/endpoints';
 import type { Member, Settlement } from '../api/types';
 import { formatPaise, parseRupees } from '../lib/money';
 import { newRequestId } from '../lib/requestId';
-import { matchesPayment, pendingBetween } from '../lib/settlement';
+import { matchesPayment, pendingBetween, recentlyConfirmed } from '../lib/settlement';
 import type { PaymentDraft } from '../lib/settlement';
 import { memberName } from '../lib/text';
 import { useSubmit } from './useSubmit';
@@ -43,6 +43,12 @@ export function usePaymentForm(options: PaymentFormOptions) {
         ? `Your payment of ${amount} to ${name} is already waiting to be confirmed.`
         : `${name} has already recorded a payment of ${amount}. Confirm or reject that one instead.`;
   }
+
+  const earlier =
+    fromId !== null && toId !== null ? recentlyConfirmed(settlements, fromId, toId) : undefined;
+  const warning = earlier
+    ? `A payment of ${formatPaise(earlier.amount_paise)} this way was already confirmed in the last week. Check this is not the same money.`
+    : null;
 
   const update = (changes: Partial<PaymentDraft>) => {
     setError(null);
@@ -89,7 +95,7 @@ export function usePaymentForm(options: PaymentFormOptions) {
     );
   };
 
-  return { draft, update, submit, busy: busy || saved, error, blocked };
+  return { draft, update, submit, busy: busy || saved, error, blocked, warning };
 }
 
 export type PaymentFormModel = ReturnType<typeof usePaymentForm>;
