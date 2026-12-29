@@ -127,6 +127,45 @@ def _require_owner(group: Group, user_id: int) -> None:
         raise HTTPException(403, "Only the group owner can do this.")
 
 
+@router.put("/groups/{gid}")
+def rename_group(body: GroupIn, group: MemberGroup, user: CurrentUser, db: DbDep) -> GroupDetailOut:
+    user_id, name = user.id, user.name
+    _require_owner(group, user_id)
+    if body.name != group.name:
+        record_activity(
+            db, group.id, user_id, "group_renamed",
+            f"{name} renamed the group from {group.name} to {body.name}",
+        )
+        group.name = body.name
+        db.commit()
+    return _detail(db, group)
+
+
+@router.delete("/groups/{gid}", status_code=204)
+def delete_group(group: MemberGroup, user: CurrentUser, db: DbDep) -> Response:
+    """Close the group for everyone. The records stay in the database."""
+    user_id, name = user.id, user.name
+    _require_owner(group, user_id)
+    if any(net_balances(db, group.id).values()):
+        raise HTTPException(409, "Someone still owes money. Settle up before deleting the group.")
+    pending = db.scalar(
+        select(Settlement.id)
+        .where(Settlement.group_id == group.id, Settlement.status == "pending")
+        .limit(1)
+    )
+    if pending:
+        raise HTTPException(409, "A payment is waiting to be confirmed. Resolve it first.")
+    memberships = db.scalars(
+        select(Membership).where(Membership.group_id == group.id, Membership.left_at.is_(None))
+    )
+    for membership in memberships:
+        membership.left_at = utcnow()
+    group.invite_code = _new_code()  # nobody can join a deleted group
+    record_activity(db, group.id, user_id, "group_deleted", f"{name} deleted the group")
+    db.commit()
+    return Response(status_code=204)
+
+
 def _depart(db: Session, group_id: int, user_id: int, who: str) -> None:
     """Mark someone as gone, but only once nothing is left to settle with them."""
     net = net_balances(db, group_id)[user_id]

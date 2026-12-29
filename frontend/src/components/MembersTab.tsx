@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api/endpoints';
 import type { GroupDetail, Member } from '../api/types';
@@ -17,6 +18,19 @@ export function MembersTab({ group, userId, reload }: Props) {
   const link = `${window.location.origin}/join/${group.invite_code}`;
   const invite = useCopy(link);
   const isOwner = group.owner_id === userId;
+  const [name, setName] = useState(group.name);
+
+  const rename = () =>
+    void run(async () => {
+      await api.renameGroup(group.id, name);
+      await reload();
+    });
+
+  const destroy = () =>
+    change(`Delete ${group.name} for everyone? This cannot be undone.`, async () => {
+      await api.deleteGroup(group.id);
+      void navigate('/', { replace: true });
+    });
 
   const change = (question: string, task: () => Promise<void>) => {
     if (window.confirm(question)) void run(task, () => void reload());
@@ -71,10 +85,33 @@ export function MembersTab({ group, userId, reload }: Props) {
         </div>
       </section>
 
+      {isOwner && (
+        <form
+          className="space-y-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            rename();
+          }}
+        >
+          <h2 className="font-semibold">Group name</h2>
+          <div className="flex gap-2">
+            <input className={inputClass} aria-label="Group name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+            <Button type="submit" disabled={busy || !name.trim() || name.trim() === group.name}>Rename</Button>
+          </div>
+        </form>
+      )}
+
       <section className="space-y-1">
         <Button variant="danger" disabled={busy} onClick={leave}>Leave group</Button>
         <p className="text-sm text-neutral-600">You can leave once your balance is zero.</p>
       </section>
+
+      {isOwner && (
+        <section className="space-y-1">
+          <Button variant="danger" disabled={busy} onClick={destroy}>Delete group</Button>
+          <p className="text-sm text-neutral-600">Removes it for everyone. All balances must be zero.</p>
+        </section>
+      )}
     </div>
   );
 }

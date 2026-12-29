@@ -150,6 +150,14 @@ def flow(browser):
     expect(asha.get_by_text("1 member", exact=True)).to_be_visible()
     asha.screenshot(path=SHOTS / "desktop-groups.png")
 
+    asha.get_by_text("Room 12").click()
+    tab(asha, "members")
+    asha.get_by_label("Group name").fill("Flat 3")
+    button(asha, "Rename").click()
+    expect(asha.get_by_role("heading", name="Flat 3")).to_be_visible()
+    button(asha, "Delete group").click()
+    expect(asha.get_by_text("No groups yet.")).to_be_visible()
+
     for page in (asha, bala, chitra):
         width = page.viewport_size["width"]
         assert page.evaluate("document.documentElement.scrollWidth") <= width, "page scrolls sideways"

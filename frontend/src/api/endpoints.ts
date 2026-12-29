@@ -27,6 +27,9 @@ export const api = {
   createGroup: (name: string) => sendJson<GroupDetail>('POST', '/api/groups', { name }),
   getGroup: (groupId: number) => getJson<GroupDetail>(group(groupId)),
 
+  renameGroup: (groupId: number, name: string) =>
+    sendJson<GroupDetail>('PUT', group(groupId), { name }),
+  deleteGroup: (groupId: number) => sendNoContent('DELETE', group(groupId)),
   leaveGroup: (groupId: number) => sendNoContent('POST', `${group(groupId)}/leave`),
   removeMember: (groupId: number, userId: number) =>
     sendJson<GroupDetail>('DELETE', `${group(groupId)}/members/${userId}`),

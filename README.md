@@ -6,7 +6,7 @@ A website that works on phones and desktops. It only records payments; no money 
 
 **Features:** Google sign-in, invite links, equal or custom splits, simplified debts, settle-up with
 receiver confirmation, activity log, category spending, CSV export, leaving a group, and owner
-controls to remove members and reset the invite link. Basic rate limiting.
+controls to rename or delete the group, remove members and reset the invite link. Basic rate limiting.
 
 **Stack:** React 19, TypeScript, Vite, Tailwind CSS / FastAPI, SQLAlchemy, Alembic / PostgreSQL.
 
@@ -58,5 +58,5 @@ Check: `<render-url>/api/health` returns `{"status":"ok"}`, then sign in from yo
 ## Known limits
 - Leaving or removal needs a zero balance. Old expenses that include a former member are locked.
 - Rate limits are kept in memory, so they assume one backend server.
-- Groups cannot be renamed or deleted.
+- Deleting a group hides it from everyone; its records stay in the database.
 - Render's free service sleeps when idle, so the first request can take about a minute.

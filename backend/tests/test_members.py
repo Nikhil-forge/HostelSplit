@@ -85,3 +85,24 @@ def test_leaving_while_an_expense_is_added_never_strands_money(world):
             break
         for e in c.get(url + "/expenses", headers=a).json():
             c.delete(f"{url}/expenses/{e['id']}?version={e['version']}", headers=a)
+
+
+def test_only_the_owner_renames_and_deletes(world):
+    c, a, _, b, _, url = world
+    assert c.put(url, json={"name": "Mine"}, headers=b).status_code == 403
+    assert c.delete(url, headers=b).status_code == 403
+    assert c.put(url, json={"name": "  "}, headers=a).status_code == 422
+    assert c.put(url, json={"name": "Flat 3"}, headers=a).json()["name"] == "Flat 3"
+
+
+def test_a_group_is_deleted_only_when_settled(world):
+    c, a, a_id, b, b_id, url = world
+    code = invite(c, url, a)
+    c.post(url + "/expenses", json=expense(a_id, b_id, amount_paise=1000), headers=a)
+    assert c.delete(url, headers=a).status_code == 409
+    c.post(url + "/settlements", json=payment(b_id, a_id, 500), headers=a)
+    assert c.delete(url, headers=a).status_code == 204
+    for headers in (a, b):
+        assert c.get(url, headers=headers).status_code == 404
+        assert c.get("/api/groups", headers=headers).json() == []
+        assert c.post(f"/api/invites/{code}/join", headers=headers).status_code == 404

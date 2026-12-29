@@ -75,3 +75,4 @@ Activity is written in the same transaction as the change, for: group created, m
 - Expenses involving a former member cannot be edited or deleted (409).
 - Writes within a group are serialised with a row lock. Max 50 members.
 - Rate limits (429, in memory): 300 requests and 60 writes per user per minute; 60 sign-ins per address. Request bodies over 100 KB get 413.
+- `PUT /api/groups/{gid} {name}` (owner) -> GroupDetail. `DELETE /api/groups/{gid}` (owner) -> 204; needs all balances zero and no pending payment. It ends every membership and resets the code.
