@@ -71,3 +71,15 @@ def test_too_many_writes_are_slowed_down(client):
 def test_huge_requests_are_refused(client):
     r = client.post("/api/auth/google", json={"credential": "x" * 200_000})
     assert r.status_code == 413
+
+
+def test_huge_requests_without_a_length_are_refused(client):
+    def chunks():
+        yield b'{"credential": "'
+        for _ in range(30):
+            yield b"x" * 10_000
+        yield b'"}'
+
+    headers = {"Content-Type": "application/json"}
+    r = client.post("/api/auth/google", content=chunks(), headers=headers)
+    assert r.status_code == 413, r.text

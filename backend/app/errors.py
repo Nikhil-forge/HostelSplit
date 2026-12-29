@@ -54,6 +54,16 @@ class CatchAllErrors:
             too_big = JSONResponse({"detail": "The request is too large."}, status_code=413)
             return await too_big(scope, receive, send)
         started = False
+        received = 0
+
+        async def limited_receive():
+            # Also covers uploads that do not announce their length.
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > MAX_BODY_BYTES:
+                raise StarletteHTTPException(413, "The request is too large.")
+            return message
 
         async def tracked_send(message):
             nonlocal started
@@ -61,7 +71,7 @@ class CatchAllErrors:
             await send(message)
 
         try:
-            await self.app(scope, receive, tracked_send)
+            await self.app(scope, limited_receive, tracked_send)
         except Exception as exc:
             logger.exception("Unhandled error on %s %s", scope["method"], scope["path"])
             if started:
