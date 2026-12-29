@@ -127,7 +127,7 @@ function GroupScreen({ groupId }: { groupId: number }) {
             key={tab}
             onClick={() => view.openTab(tab)}
             aria-current={view.tab === tab ? 'page' : undefined}
-            className={`flex-1 border-b-2 py-2 text-sm capitalize ${view.tab === tab ? 'border-accent font-semibold text-accent' : 'border-transparent text-neutral-600'}`}
+            className={`flex-1 border-b-2 py-2 text-xs sm:text-sm capitalize ${view.tab === tab ? 'border-accent font-semibold text-accent' : 'border-transparent text-neutral-600'}`}
           >
             {tab}
           </button>

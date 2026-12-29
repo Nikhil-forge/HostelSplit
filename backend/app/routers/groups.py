@@ -170,10 +170,11 @@ def _depart(db: Session, group_id: int, user_id: int, who: str) -> None:
     """Mark someone as gone, but only once nothing is left to settle with them."""
     net = net_balances(db, group_id)[user_id]
     if net:
-        state = "owe" if net < 0 else "are owed"
-        if who != "You":
-            state = "owes" if net < 0 else "is owed"
-        raise HTTPException(409, f"{who} still {state} ₹{rupees(abs(net))}. Settle up first.")
+        if who == "You":
+            state = "still owe" if net < 0 else "are still owed"
+        else:
+            state = "still owes" if net < 0 else "is still owed"
+        raise HTTPException(409, f"{who} {state} ₹{rupees(abs(net))}. Settle up first.")
     pending = db.scalar(
         select(Settlement.id)
         .where(

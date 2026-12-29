@@ -33,7 +33,7 @@ export function usePaymentForm(options: PaymentFormOptions) {
 
   // Recording "I received" next to a pending "I paid" would count the money twice.
   const pending =
-    fromId !== null && toId !== null ? pendingBetween(settlements, fromId, toId) : undefined;
+    !saved && fromId !== null && toId !== null ? pendingBetween(settlements, fromId, toId) : undefined;
   let blocked: string | null = null;
   if (pending && otherId !== null) {
     const amount = formatPaise(pending.amount_paise);
@@ -45,7 +45,7 @@ export function usePaymentForm(options: PaymentFormOptions) {
   }
 
   const earlier =
-    fromId !== null && toId !== null ? recentlyConfirmed(settlements, fromId, toId) : undefined;
+    !saved && fromId !== null && toId !== null ? recentlyConfirmed(settlements, fromId, toId) : undefined;
   const warning = earlier
     ? `A payment of ${formatPaise(earlier.amount_paise)} this way was already confirmed in the last week. Check this is not the same money.`
     : null;
