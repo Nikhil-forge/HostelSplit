@@ -11,7 +11,7 @@ export function App() {
   const session = useSession();
   const slow = useServerSlow();
   return (
-    <div className="mx-auto max-w-xl px-4 pb-16">
+    <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
       <header className="flex items-center justify-between border-b border-neutral-200 py-3">
         <Link to="/" className="text-lg font-semibold">HostelSplit</Link>
         {session && (

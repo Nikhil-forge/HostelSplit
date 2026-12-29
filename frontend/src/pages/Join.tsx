@@ -26,7 +26,7 @@ function Invite({ code }: { code: string }) {
   if (invite.data.already_member) return <Navigate to={`/groups/${invite.data.group_id}`} replace />;
 
   return (
-    <div className="space-y-3">
+    <div className="mx-auto max-w-sm space-y-3 sm:pt-10">
       <h1 className="text-xl font-semibold">Join {invite.data.name}?</h1>
       <p className="text-neutral-600">Members so far: {invite.data.member_count}</p>
       <Button

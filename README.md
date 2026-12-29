@@ -2,9 +2,11 @@
 
 Shared-expense tracking for hostel rooms, trips and project groups.
 
+A website that works on phones and desktops. It only records payments; no money moves through it.
+
 **Features:** Google sign-in, invite links, equal or custom splits, simplified debts, settle-up with
-receiver confirmation, activity log, category spending, CSV export, installable on phones.
-The app only records payments; no money moves through it.
+receiver confirmation, activity log, category spending, CSV export, leaving a group, and owner
+controls to remove members and reset the invite link. Basic rate limiting.
 
 **Stack:** React 19, TypeScript, Vite, Tailwind CSS / FastAPI, SQLAlchemy, Alembic / PostgreSQL.
 
@@ -28,7 +30,13 @@ Frontend (second terminal): copy `frontend/.env.example` to `frontend/.env`, set
     npm install
     npm run dev
 
-Open http://localhost:5173. Tests: `pytest` in `backend`, `npm test` in `frontend`.
+Open http://localhost:5173.
+
+## Tests
+- Backend: `pytest` in `backend`. Set `TEST_DATABASE_URL` to an empty, disposable PostgreSQL
+  database to also run the row-locking test. **The tests wipe that database.**
+- Frontend: `npm test` in `frontend`.
+- Browser (three users, fake Google button): see the top of `e2e/run.py`.
 
 ## Deploy
 1. **GitHub:** push this folder to a new repository.
@@ -48,6 +56,7 @@ Open http://localhost:5173. Tests: `pytest` in `backend`, `npm test` in `fronten
 Check: `<render-url>/api/health` returns `{"status":"ok"}`, then sign in from your phone.
 
 ## Known limits
-- Members cannot leave or be removed, and an invite link cannot be reset.
-- No rate limiting.
+- Leaving or removal needs a zero balance. Old expenses that include a former member are locked.
+- Rate limits are kept in memory, so they assume one backend server.
+- Groups cannot be renamed or deleted.
 - Render's free service sleeps when idle, so the first request can take about a minute.

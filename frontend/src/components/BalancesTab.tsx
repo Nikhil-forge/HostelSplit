@@ -25,6 +25,7 @@ export function BalancesTab({ data, userId, reload, onNotice }: Props) {
   const [payment, setPayment] = useState<PaymentDraft | null>(null);
   const { busy, error, run } = useSubmit();
   const { members, id: groupId } = data.group;
+  const people = [...members, ...data.group.former_members];
   const others = members.filter((m) => m.id !== userId);
 
   const act = (s: Settlement, action: SettlementAction) =>
@@ -47,7 +48,7 @@ export function BalancesTab({ data, userId, reload, onNotice }: Props) {
             return (
               <li key={`${t.from_user_id}-${t.to_user_id}`} className="flex items-center justify-between gap-2 py-2">
                 <span>
-                  {betweenText(members, t.from_user_id, t.to_user_id, userId, 'pays')} <strong>{formatPaise(t.amount_paise)}</strong>
+                  {betweenText(people, t.from_user_id, t.to_user_id, userId, 'pays')} <strong>{formatPaise(t.amount_paise)}</strong>
                 </span>
                 {mine && (
                   <Button
@@ -106,7 +107,7 @@ export function BalancesTab({ data, userId, reload, onNotice }: Props) {
           {data.settlements.map((s) => (
             <li key={s.id} className="py-2">
               <p>
-                {betweenText(members, s.from_user_id, s.to_user_id, userId, 'paid')} <strong>{formatPaise(s.amount_paise)}</strong>
+                {betweenText(people, s.from_user_id, s.to_user_id, userId, 'paid')} <strong>{formatPaise(s.amount_paise)}</strong>
               </p>
               <p className="text-sm text-neutral-600">
                 {s.status === 'pending' ? 'waiting to be confirmed' : s.status} · {formatDateTime(s.created_at)}
@@ -133,7 +134,7 @@ function PaymentForm(props: PaymentFormOptions) {
   const { draft, update } = form;
   return (
     <form
-      className="mt-3 space-y-3 rounded border border-neutral-300 p-3"
+      className="mt-3 max-w-md space-y-3 rounded border border-neutral-300 p-3"
       onSubmit={(event) => {
         event.preventDefault();
         form.submit();

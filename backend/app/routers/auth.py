@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from google.auth.exceptions import GoogleAuthError, TransportError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -10,6 +10,7 @@ from app import security
 from app.config import Settings
 from app.deps import CurrentUser, DbDep, SettingsDep
 from app.models import User
+from app.ratelimit import limit_sign_in
 from app.schemas import AuthOut, DevLoginIn, GoogleLoginIn, UserOut
 
 router = APIRouter(prefix="/api")
@@ -37,7 +38,7 @@ def _sign_in(db: Session, settings: Settings, sub: str, email: str, name: str) -
     return AuthOut(token=security.create_token(user.id, settings.jwt_secret), user=_user_out(user))
 
 
-@router.post("/auth/google")
+@router.post("/auth/google", dependencies=[Depends(limit_sign_in)])
 def google_login(body: GoogleLoginIn, db: DbDep, settings: SettingsDep) -> AuthOut:
     if not settings.google_client_id:
         raise HTTPException(503, "Google sign-in is not configured on the server.")
@@ -55,7 +56,7 @@ def google_login(body: GoogleLoginIn, db: DbDep, settings: SettingsDep) -> AuthO
     return _sign_in(db, settings, str(claims["sub"]), email, name)
 
 
-@dev_router.post("/auth/dev")
+@dev_router.post("/auth/dev", dependencies=[Depends(limit_sign_in)])
 def dev_login(body: DevLoginIn, db: DbDep, settings: SettingsDep) -> AuthOut:
     return _sign_in(db, settings, f"dev:{body.email}", body.email, body.name)
 

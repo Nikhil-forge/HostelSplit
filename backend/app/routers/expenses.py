@@ -59,6 +59,15 @@ def _claim(db: Session, expense: Expense, version: int, **values) -> None:
         raise HTTPException(409, STALE)
 
 
+def _require_present(db: Session, gid: int, expense: Expense) -> None:
+    """Changing it would move the balance of someone who has already left."""
+    involved = {expense.paid_by} | {s.user_id for s in expense.shares if s.share_paise}
+    if not involved <= set(group_members(db, gid)):
+        raise HTTPException(
+            409, "This expense includes someone who has left the group, so it can't be changed."
+        )
+
+
 @router.get("")
 def list_expenses(group: MemberGroup, db: DbDep) -> list[ExpenseOut]:
     rows = db.scalars(
@@ -120,6 +129,7 @@ def edit_expense(
 ) -> ExpenseOut:
     gid, user_id, name = group.id, user.id, user.name
     expense = _find(db, gid, eid)
+    _require_present(db, gid, expense)
     members = group_members(db, gid)
     shares = _shares(body, members)
 
@@ -156,6 +166,7 @@ def delete_expense(
 ) -> Response:
     gid, user_id, name = group.id, user.id, user.name
     expense = _find(db, gid, eid)
+    _require_present(db, gid, expense)
     summary = f"{name} deleted {expense.description} (₹{rupees(expense.amount_paise)})"
     if not 0 < version <= MAX_ID:
         raise HTTPException(409, STALE)

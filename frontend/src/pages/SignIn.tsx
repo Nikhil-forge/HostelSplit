@@ -15,7 +15,7 @@ export function SignIn() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-sm space-y-4 sm:pt-10">
       <h1 className="text-xl font-semibold">Sign in</h1>
       <p className="text-neutral-600">Split shared expenses with your room, trip or project group.</p>
       {GOOGLE_CLIENT_ID ? (

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { hasStatus } from '../api/client';
 import { api } from '../api/endpoints';
 import type { Expense } from '../api/types';
 import { BalancesTab } from '../components/BalancesTab';
 import { ExpenseForm } from '../components/ExpenseForm';
+import { MembersTab } from '../components/MembersTab';
 import { Button, Empty, ErrorText, LoadError, Loading } from '../components/ui';
 import { useCopy } from '../hooks/useCopy';
 import { useGroupData } from '../hooks/useGroupData';
@@ -15,7 +16,7 @@ import { categoryLabel, spendingByCategory } from '../lib/categories';
 import { formatDate, formatDateTime } from '../lib/date';
 import { csvFileName, saveBlob } from '../lib/download';
 import { formatPaise } from '../lib/money';
-import { memberName } from '../lib/text';
+import { betweenText, memberName, netText } from '../lib/text';
 
 export function GroupPage() {
   const id = Number(useParams().groupId);
@@ -30,6 +31,14 @@ function GroupScreen({ groupId }: { groupId: number }) {
   const action = useSubmit();
   const invite = useCopy(data ? `${window.location.origin}/join/${data.group.invite_code}` : '');
 
+  const title = data?.group.name;
+  useEffect(() => {
+    document.title = title ? `${title} · HostelSplit` : 'HostelSplit';
+    return () => {
+      document.title = 'HostelSplit';
+    };
+  }, [title]);
+
   if (!data) {
     if (loading) return <Loading />;
     return (
@@ -39,10 +48,23 @@ function GroupScreen({ groupId }: { groupId: number }) {
       </>
     );
   }
-  if (hasStatus(error, 404)) return <LoadError error={error} retry={reload} />;
+  if (hasStatus(error, 404)) {
+    return (
+      <>
+        <LoadError error={error} retry={reload} />
+        <Link className="text-accent underline" to="/">Your groups</Link>
+      </>
+    );
+  }
 
   const { group, expenses } = data;
-  const editing = typeof view.editing === 'number' ? expenses.find((e) => e.id === view.editing) : undefined;
+  const people = [...group.members, ...group.former_members];
+  const current = new Set(group.members.map((m) => m.id));
+  // The server refuses to change these: it would move the balance of someone who left.
+  const isLocked = (e: Expense) =>
+    !current.has(e.paid_by) || e.shares.some((s) => s.share_paise > 0 && !current.has(s.user_id));
+  const editing = expenses.find((e) => e.id === view.editing && !isLocked(e));
+  const myNet = data.balances.balances.find((b) => b.user_id === user.id)?.net_paise ?? 0;
 
   if (view.editing === 'new' || editing) {
     return (
@@ -97,6 +119,8 @@ function GroupScreen({ groupId }: { groupId: number }) {
       <ErrorText>{action.error}</ErrorText>
       {error ? <LoadError error={error} retry={reload} /> : null}
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-10">
+      <div className="space-y-3">
       <nav className="flex border-b border-neutral-200">
         {TABS.map((tab) => (
           <button
@@ -123,12 +147,16 @@ function GroupScreen({ groupId }: { groupId: number }) {
                     <strong>{formatPaise(e.amount_paise)}</strong>
                   </div>
                   <p className="text-sm text-neutral-600">
-                    {memberName(group.members, e.paid_by)} paid · {categoryLabel(e.category)} · {formatDate(e.spent_on)} · your share {formatPaise(share)}
+                    {memberName(people, e.paid_by)} paid · {categoryLabel(e.category)} · {formatDate(e.spent_on)} · your share {formatPaise(share)}
                   </p>
+                  {isLocked(e) ? (
+                    <p className="mt-1 text-sm text-neutral-600">Includes someone who left, so it can’t be changed.</p>
+                  ) : (
                   <div className="mt-1 flex gap-3 text-sm">
                     <button className="text-accent underline" onClick={() => view.openEditor(e.id)}>Edit</button>
                     <button className="text-danger underline" disabled={action.busy} onClick={() => remove(e)}>Delete</button>
                   </div>
+                  )}
                 </li>
               );
             })}
@@ -170,6 +198,29 @@ function GroupScreen({ groupId }: { groupId: number }) {
           ))}
         </ul>
       )}
+
+      {view.tab === 'members' && (
+        <MembersTab group={group} userId={user.id} reload={reload} />
+      )}
+      </div>
+
+      <aside className="hidden space-y-2 rounded border border-neutral-300 p-4 lg:block">
+        <h2 className="font-semibold">Summary</h2>
+        <p className={myNet < 0 ? 'text-danger' : ''}>{netText(myNet, 'you')}</p>
+        <ul className="space-y-1 text-sm">
+          {data.balances.transfers.map((t) => (
+            <li key={`${t.from_user_id}-${t.to_user_id}`}>
+              {betweenText(people, t.from_user_id, t.to_user_id, user.id, 'pays')} {formatPaise(t.amount_paise)}
+            </li>
+          ))}
+        </ul>
+        {data.balances.transfers.length > 0 && (
+          <button className="text-sm text-accent underline" onClick={() => view.openTab('balances')}>
+            Settle up
+          </button>
+        )}
+      </aside>
+      </div>
     </div>
   );
 }

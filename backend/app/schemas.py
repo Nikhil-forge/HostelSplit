@@ -133,7 +133,9 @@ class GroupDetailOut(BaseModel):
     id: int
     name: str
     invite_code: str
+    owner_id: int
     members: list[MemberOut]
+    former_members: list[MemberOut]
 
 
 class InviteOut(BaseModel):

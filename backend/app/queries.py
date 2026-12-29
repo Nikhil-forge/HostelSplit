@@ -3,18 +3,34 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import Activity, Expense, Membership, Settlement, User
+from app.models import Activity, Expense, Group, Membership, Settlement, User
 
 
-def group_members(db: Session, group_id: int) -> dict[int, str]:
-    """{user_id: name} for every member, ordered by user id."""
-    rows = db.execute(
+def group_members(db: Session, group_id: int, include_former: bool = False) -> dict[int, str]:
+    """{user_id: name}, ordered by user id. Former members only when asked for."""
+    query = (
         select(User.id, User.name)
         .join(Membership, Membership.user_id == User.id)
         .where(Membership.group_id == group_id)
         .order_by(User.id)
     )
-    return {user_id: name for user_id, name in rows}
+    if not include_former:
+        query = query.where(Membership.left_at.is_(None))
+    return {user_id: name for user_id, name in db.execute(query)}
+
+
+def find_member_group(db: Session, group_id: int, user_id: int) -> Group | None:
+    return db.scalar(
+        select(Group)
+        .join(Membership, Membership.group_id == Group.id)
+        .where(Group.id == group_id, Membership.user_id == user_id, Membership.left_at.is_(None))
+        .execution_options(populate_existing=True)
+    )
+
+
+def lock_group(db: Session, group_id: int) -> None:
+    """Make changes within one group take turns until commit (PostgreSQL)."""
+    db.execute(select(Group.id).where(Group.id == group_id).with_for_update())
 
 
 def record_activity(db: Session, group_id: int, actor_id: int, action: str, summary: str) -> None:
@@ -24,7 +40,7 @@ def record_activity(db: Session, group_id: int, actor_id: int, action: str, summ
 
 def net_balances(db: Session, group_id: int) -> dict[int, int]:
     """Positive means the member is owed money. Always sums to zero."""
-    net = dict.fromkeys(group_members(db, group_id), 0)
+    net = dict.fromkeys(group_members(db, group_id, include_former=True), 0)
     expenses = db.scalars(
         select(Expense)
         .where(Expense.group_id == group_id, Expense.deleted_at.is_(None))
@@ -44,4 +60,5 @@ def net_balances(db: Session, group_id: int) -> dict[int, int]:
 
 
 def rupees(paise: int) -> str:
-    return f"{paise // 100}.{paise % 100:02d}"
+    sign = "-" if paise < 0 else ""
+    return f"{sign}{abs(paise) // 100}.{abs(paise) % 100:02d}"

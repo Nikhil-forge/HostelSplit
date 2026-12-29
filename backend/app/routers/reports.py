@@ -16,8 +16,10 @@ router = APIRouter(prefix="/api/groups/{gid}")
 
 @router.get("/balances")
 def balances(group: MemberGroup, db: DbDep) -> BalancesOut:
-    names = group_members(db, group.id)
-    net = net_balances(db, group.id)
+    names = group_members(db, group.id, include_former=True)
+    current = group_members(db, group.id)
+    # A former member only appears if something is somehow still open with them.
+    net = {u: n for u, n in net_balances(db, group.id).items() if u in current or n}
     return BalancesOut(
         balances=[BalanceOut(user_id=u, name=names[u], net_paise=n) for u, n in net.items()],
         transfers=[
@@ -50,7 +52,7 @@ def _safe(cell: str) -> str:
 
 @router.get("/export.csv")
 def export_csv(group: MemberGroup, db: DbDep) -> Response:
-    names = group_members(db, group.id)
+    names = group_members(db, group.id, include_former=True)
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(

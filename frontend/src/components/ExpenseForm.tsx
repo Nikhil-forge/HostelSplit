@@ -20,7 +20,7 @@ export function ExpenseForm(props: ExpenseFormOptions) {
 
   return (
     <form
-      className="space-y-3"
+      className="mx-auto max-w-md space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
         form.submit();

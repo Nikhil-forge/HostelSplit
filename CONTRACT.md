@@ -67,3 +67,11 @@ Settlement response: `{id, from_user_id, to_user_id, amount_paise, status, creat
 Balances: net = paid - own shares (non-deleted expenses) + confirmed settlements sent - confirmed settlements received. Positive = is owed money. Sum of nets is always 0. Transfers: greedy, largest debtor pays largest creditor (ties by user id); at most members-1 transfers.
 
 Activity is written in the same transaction as the change, for: group created, member joined, expense added/edited/deleted (edit summary says what changed, e.g. amount old -> new), settlement recorded/confirmed/rejected/cancelled.
+
+## Membership (added after the first version)
+- GroupDetail also has `owner_id` and `former_members:[{id,name}]`. `members` = current members only.
+- `POST /api/groups/{gid}/leave` -> 204. `DELETE /api/groups/{gid}/members/{uid}` (owner) -> GroupDetail; also resets the invite code. `POST /api/groups/{gid}/invite/reset` (owner) -> GroupDetail.
+- Leaving/removal needs a zero balance and no pending settlement (409). Owner leaving passes ownership to the longest-standing member. Former members lose all access; rejoining by link restores it.
+- Expenses involving a former member cannot be edited or deleted (409).
+- Writes within a group are serialised with a row lock. Max 50 members.
+- Rate limits (429, in memory): 300 requests and 60 writes per user per minute; 60 sign-ins per address. Request bodies over 100 KB get 413.

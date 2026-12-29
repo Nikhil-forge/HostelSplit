@@ -18,10 +18,10 @@ export function Groups() {
       {groups.error ? <LoadError error={groups.error} retry={groups.reload} /> : null}
       {!groups.data && groups.loading && <Loading />}
       {groups.data?.length === 0 && <Empty>No groups yet. Create one below, or open an invite link from a friend.</Empty>}
-      <ul className="divide-y divide-neutral-200">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {groups.data?.map((group) => (
           <li key={group.id}>
-            <Link to={`/groups/${group.id}`} className="flex justify-between gap-3 py-3">
+            <Link to={`/groups/${group.id}`} className="flex h-full justify-between gap-3 rounded border border-neutral-300 p-4 hover:border-accent">
               <span>
                 <span className="block font-medium">{group.name}</span>
                 <span className="text-sm text-neutral-600">{group.member_count} member{group.member_count === 1 ? '' : 's'}</span>
@@ -34,7 +34,7 @@ export function Groups() {
         ))}
       </ul>
       <form
-        className="flex gap-2"
+        className="flex max-w-md gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           void run(async () => {

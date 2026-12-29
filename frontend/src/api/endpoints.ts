@@ -27,6 +27,11 @@ export const api = {
   createGroup: (name: string) => sendJson<GroupDetail>('POST', '/api/groups', { name }),
   getGroup: (groupId: number) => getJson<GroupDetail>(group(groupId)),
 
+  leaveGroup: (groupId: number) => sendNoContent('POST', `${group(groupId)}/leave`),
+  removeMember: (groupId: number, userId: number) =>
+    sendJson<GroupDetail>('DELETE', `${group(groupId)}/members/${userId}`),
+  resetInvite: (groupId: number) => sendJson<GroupDetail>('POST', `${group(groupId)}/invite/reset`),
+
   previewInvite: (code: string) => getJson<InvitePreview>(invite(code)),
   joinInvite: (code: string) => sendJson<GroupDetail>('POST', `${invite(code)}/join`),
 

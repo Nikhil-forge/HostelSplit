@@ -27,7 +27,10 @@ export interface GroupDetail {
   id: number;
   name: string;
   invite_code: string;
+  owner_id: number;
   members: Member[];
+  /** People who left. Kept so that old expenses still show their names. */
+  former_members: Member[];
 }
 
 export interface InvitePreview {

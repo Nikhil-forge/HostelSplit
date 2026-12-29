@@ -7,6 +7,7 @@ from sqlalchemy.orm import sessionmaker
 from app.config import Settings
 from app.db import make_engine
 from app.errors import CatchAllErrors, register_error_handlers
+from app.ratelimit import RateLimiter
 from app.routers import auth, expenses, groups, reports, settlements
 
 
@@ -14,6 +15,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="HostelSplit API")
     engine = make_engine(settings.database_url)
     app.state.settings = settings
+    app.state.limiter = RateLimiter()
     app.state.engine = engine
     app.state.sessionmaker = sessionmaker(engine, expire_on_commit=False)
 

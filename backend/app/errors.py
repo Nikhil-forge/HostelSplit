@@ -9,6 +9,7 @@ from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger("hostelsplit")
+MAX_BODY_BYTES = 100_000
 
 
 def describe_validation_error(errors: list[dict]) -> str:
@@ -48,6 +49,10 @@ class CatchAllErrors:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        length = dict(scope["headers"]).get(b"content-length", b"0")
+        if not length.isdigit() or int(length) > MAX_BODY_BYTES:
+            too_big = JSONResponse({"detail": "The request is too large."}, status_code=413)
+            return await too_big(scope, receive, send)
         started = False
 
         async def tracked_send(message):

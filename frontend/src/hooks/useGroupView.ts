@@ -2,7 +2,7 @@
 // back button closes the form and a reload keeps the tab.
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
-export const TABS = ['expenses', 'balances', 'spending', 'activity'] as const;
+export const TABS = ['expenses', 'balances', 'spending', 'activity', 'members'] as const;
 export type Tab = (typeof TABS)[number];
 
 export function useGroupView() {

@@ -2,12 +2,10 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from fastapi.testclient import TestClient
+from conftest import expense, login, nets
 
 from app.balances import equal_shares, simplify
 from app.config import ConfigError, load_settings
-from app.factory import create_app
-from app.models import Base
 
 
 def test_equal_shares_add_up():
@@ -24,53 +22,6 @@ def test_unsafe_production_config_is_refused():
         load_settings({"DATABASE_URL": url})
     with pytest.raises(ConfigError):
         load_settings({"DATABASE_URL": url, "JWT_SECRET": "x" * 40, "ALLOW_DEV_LOGIN": "true"})
-
-
-@pytest.fixture
-def client(tmp_path):
-    import os
-
-    url = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path}/t.db"
-    env = {"DATABASE_URL": url, "ALLOW_DEV_LOGIN": "true", "JWT_SECRET": "t" * 40}
-    if url.startswith("postgres"):
-        env = {"DATABASE_URL": url, "JWT_SECRET": "t" * 40}
-    app = create_app(load_settings(env))
-    if url.startswith("postgres"):  # dev login is only refused at startup config level
-        from app.routers import auth
-
-        app.include_router(auth.dev_router)
-    Base.metadata.drop_all(app.state.engine)
-    Base.metadata.create_all(app.state.engine)
-    with TestClient(app) as c:
-        yield c
-    app.state.engine.dispose()
-
-
-def login(c, name):
-    r = c.post("/api/auth/dev", json={"name": name, "email": f"{name}@x.in"}).json()
-    return {"Authorization": f"Bearer {r['token']}"}, r["user"]["id"]
-
-
-@pytest.fixture
-def world(client):
-    a, a_id = login(client, "asha")
-    b, b_id = login(client, "bala")
-    g = client.post("/api/groups", json={"name": "Room 12"}, headers=a).json()
-    client.post(f"/api/invites/{g['invite_code']}/join", headers=b)
-    return client, a, a_id, b, b_id, f"/api/groups/{g['id']}"
-
-
-def expense(a_id, b_id, **extra):
-    body = dict(
-        description="Dinner", amount_paise=101, paid_by=a_id, category="food",
-        spent_on="2026-12-29", split_type="equal", participant_ids=[a_id, b_id],
-        client_request_id=str(uuid.uuid4()),
-    )
-    return body | extra
-
-
-def nets(c, url, h):
-    return {b["user_id"]: b["net_paise"] for b in c.get(url + "/balances", headers=h).json()["balances"]}
 
 
 def test_outsiders_get_404_everywhere(world):
