@@ -40,7 +40,8 @@ Open http://localhost:5173.
 
 ## Deploy
 1. **GitHub:** push this folder to a new repository.
-2. **Neon:** create a project in the Singapore region and copy its connection string.
+2. **Neon:** create a project in the Singapore region and copy its connection string with
+   connection pooling turned off.
 3. **Google Cloud Console:** set up the OAuth consent screen (publish it so friends can sign in),
    then create an OAuth client ID of type "Web application". Copy the client ID.
 4. **Render:** New > Blueprint > choose the repository. Set:
@@ -50,6 +51,7 @@ Open http://localhost:5173.
    - `CORS_ORIGINS`: your Vercel URL (update after step 5), no trailing slash
 5. **Vercel:** import the repository with root directory `frontend`. Set `VITE_API_URL`
    (your Render URL) and `VITE_GOOGLE_CLIENT_ID`. Leave `VITE_DEV_LOGIN` unset. Deploy.
+   The Vercel build stops with a message if these are missing or wrong.
 6. In Google Cloud, add the Vercel URL under **Authorized JavaScript origins**.
    Put the same URL in Render's `CORS_ORIGINS` and redeploy.
 

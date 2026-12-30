@@ -23,6 +23,10 @@ class Settings:
     allow_dev_login: bool
 
 
+# Each of these hosts sets its variable automatically.
+HOSTING_VARIABLES = ("RENDER", "VERCEL", "RAILWAY_ENVIRONMENT_NAME")
+
+
 def normalize_database_url(url: str) -> str:
     """Apply the default and point plain PostgreSQL URLs at the psycopg 3 driver."""
     url = url.strip() or DEFAULT_DATABASE_URL
@@ -50,9 +54,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
             )
         if allow_dev_login:
             raise ConfigError("ALLOW_DEV_LOGIN must not be true when the database is not SQLite.")
-    elif env.get("RENDER"):
-        # Render's disk is wiped on every deploy, and SQLite would also allow the dev secret.
-        raise ConfigError("DATABASE_URL must point to PostgreSQL when running on Render.")
+    elif any(env.get(name) for name in HOSTING_VARIABLES):
+        # Hosted disks are not permanent, and SQLite would also allow the public dev secret.
+        raise ConfigError("DATABASE_URL must point to PostgreSQL on a hosting service.")
 
     origins = env.get("CORS_ORIGINS", "").strip() or DEFAULT_CORS_ORIGINS
     return Settings(

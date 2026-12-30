@@ -31,6 +31,12 @@ def test_unsafe_production_config_is_refused():
         load_settings({"DATABASE_URL": url, "JWT_SECRET": "x" * 40, "ALLOW_DEV_LOGIN": "true"})
 
 
+@pytest.mark.parametrize("host", ["RENDER", "VERCEL", "RAILWAY_ENVIRONMENT_NAME"])
+def test_hosting_services_require_postgresql(host):
+    with pytest.raises(ConfigError):
+        load_settings({host: "1"})
+
+
 def test_outsiders_get_404_everywhere(world):
     c, a, a_id, _, b_id, url = world
     eid = c.post(url + "/expenses", json=expense(a_id, b_id), headers=a).json()["id"]
