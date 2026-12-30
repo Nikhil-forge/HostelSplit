@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.deps import CurrentUser, DbDep, MemberGroup
 from app.models import Group, Membership, Settlement, utcnow
-from app.queries import group_members, net_balances, record_activity, rupees
+from app.queries import group_members, net_balances, record_activity, money
 from app.schemas import (
     MAX_ID,
     GroupDetailOut,
@@ -174,7 +174,7 @@ def _depart(db: Session, group_id: int, user_id: int, who: str) -> None:
             state = "still owe" if net < 0 else "are still owed"
         else:
             state = "still owes" if net < 0 else "is still owed"
-        raise HTTPException(409, f"{who} {state} ₹{rupees(abs(net))}. Settle up first.")
+        raise HTTPException(409, f"{who} {state} {money(abs(net))}. Settle up first.")
     pending = db.scalar(
         select(Settlement.id)
         .where(

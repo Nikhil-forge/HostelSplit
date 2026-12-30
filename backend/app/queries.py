@@ -1,5 +1,7 @@
 """Small database helpers shared by several routers."""
 
+import re
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
@@ -62,3 +64,14 @@ def net_balances(db: Session, group_id: int) -> dict[int, int]:
 def rupees(paise: int) -> str:
     sign = "-" if paise < 0 else ""
     return f"{sign}{abs(paise) // 100}.{abs(paise) % 100:02d}"
+
+
+def money(paise: int) -> str:
+    """For messages people read, with Indian grouping: ₹12,34,567 or ₹500.50."""
+    whole, fraction = divmod(abs(paise), 100)
+    digits = str(whole)
+    head, tail = digits[:-3], digits[-3:]
+    if head:
+        tail = f"{re.sub(r'(?<=[0-9])(?=(?:[0-9]{2})+$)', ',', head)},{tail}"
+    decimals = f".{fraction:02d}" if fraction else ""
+    return f"{'-' if paise < 0 else ''}₹{tail}{decimals}"

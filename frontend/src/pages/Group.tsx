@@ -6,7 +6,7 @@ import type { Expense } from '../api/types';
 import { BalancesTab } from '../components/BalancesTab';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { MembersTab } from '../components/MembersTab';
-import { Button, Empty, ErrorText, LoadError, Loading } from '../components/ui';
+import { Balance, Button, Empty, ErrorText, LoadError, Loading, SectionTitle } from '../components/ui';
 import { useCopy } from '../hooks/useCopy';
 import { useGroupData } from '../hooks/useGroupData';
 import { TABS, useGroupView } from '../hooks/useGroupView';
@@ -44,7 +44,7 @@ function GroupScreen({ groupId }: { groupId: number }) {
     return (
       <>
         <LoadError error={error} retry={reload} />
-        <Link className="text-accent underline" to="/">Your groups</Link>
+        <Link className="font-semibold text-accent underline" to="/">Your groups</Link>
       </>
     );
   }
@@ -52,7 +52,7 @@ function GroupScreen({ groupId }: { groupId: number }) {
     return (
       <>
         <LoadError error={error} retry={reload} />
-        <Link className="text-accent underline" to="/">Your groups</Link>
+        <Link className="font-semibold text-accent underline" to="/">Your groups</Link>
       </>
     );
   }
@@ -97,14 +97,25 @@ function GroupScreen({ groupId }: { groupId: number }) {
 
   const spending = spendingByCategory(expenses, user.id);
 
+  const names = group.members.map((m) => (m.id === user.id ? `${m.name} (you)` : m.name)).join(', ');
+
   return (
-    <div className="space-y-3">
-      <div>
-        <h1 className="text-xl font-semibold">{group.name}</h1>
-        <p className="text-sm text-neutral-600">{group.members.map((m) => m.name).join(', ')}</p>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 border-b border-rule pb-6 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <p className="eyebrow">Group ledger · {group.members.length} member{group.members.length === 1 ? '' : 's'}</p>
+          <h1 className="text-3xl font-semibold md:text-4xl">{group.name}</h1>
+          <p className="text-sm text-muted">{names}</p>
+        </div>
+        <div className="md:text-right">
+          <p className="eyebrow">My balance</p>
+          <Balance paise={myNet} className="block font-serif text-4xl font-semibold md:text-6xl" />
+          <p className="text-sm text-muted">{netText(myNet, 'you')} · total spend {formatPaise(spending.totalPaise)}</p>
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="primary" onClick={() => view.openEditor('new')}>Add expense</Button>
+
+      <div className="grid grid-cols-2 gap-2 md:flex md:justify-end">
+        <Button variant="primary" className="col-span-2 md:order-last" onClick={() => view.openEditor('new')}>Add expense</Button>
         <Button onClick={() => void invite.copy()}>{invite.status === 'copied' ? 'Link copied' : 'Copy invite link'}</Button>
         <Button onClick={exportCsv} disabled={action.busy}>Export CSV</Button>
       </div>
@@ -112,114 +123,139 @@ function GroupScreen({ groupId }: { groupId: number }) {
         <p className="text-sm break-all">Copy this link: {window.location.origin}/join/{group.invite_code}</p>
       )}
       {notice && (
-        <p role="status" className="rounded border border-accent p-2 text-sm">
+        <p role="status" className="rounded border border-accent bg-paper-low p-3 text-sm">
           {notice} <button className="underline" onClick={() => setNotice(null)}>Dismiss</button>
         </p>
       )}
       <ErrorText>{action.error}</ErrorText>
       {error ? <LoadError error={error} retry={reload} /> : null}
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-10">
-      <div className="space-y-3">
-      <nav className="flex border-b border-neutral-200">
+      <nav className="flex justify-between gap-1 border-b border-rule sm:justify-start sm:gap-8">
         {TABS.map((tab) => (
           <button
             key={tab}
             onClick={() => view.openTab(tab)}
             aria-current={view.tab === tab ? 'page' : undefined}
-            className={`flex-1 border-b-2 py-2 text-xs sm:text-sm capitalize ${view.tab === tab ? 'border-accent font-semibold text-accent' : 'border-transparent text-neutral-600'}`}
+            className={`min-h-11 border-b-2 text-xs font-semibold capitalize sm:text-sm ${view.tab === tab ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-ink'}`}
           >
             {tab}
           </button>
         ))}
       </nav>
 
-      {view.tab === 'expenses' && (
-        <>
-          {expenses.length === 0 && <Empty>No expenses yet.</Empty>}
-          <ul className="divide-y divide-neutral-200">
-            {expenses.map((e) => {
-              const share = e.shares.find((s) => s.user_id === user.id)?.share_paise ?? 0;
-              return (
-                <li key={e.id} className="py-3">
-                  <div className="flex justify-between gap-3">
-                    <span className="min-w-0 font-medium">{e.description}</span>
-                    <strong>{formatPaise(e.amount_paise)}</strong>
-                  </div>
-                  <p className="text-sm text-neutral-600">
-                    {memberName(people, e.paid_by)} paid · {categoryLabel(e.category)} · {formatDate(e.spent_on)} · your share {formatPaise(share)}
-                  </p>
-                  {isLocked(e) ? (
-                    <p className="mt-1 text-sm text-neutral-600">Includes someone who left, so it can’t be changed.</p>
-                  ) : (
-                  <div className="mt-1 flex gap-3 text-sm">
-                    <button className="text-accent underline" onClick={() => view.openEditor(e.id)}>Edit</button>
-                    <button className="text-danger underline" disabled={action.busy} onClick={() => remove(e)}>Delete</button>
-                  </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
-
-      {view.tab === 'balances' && <BalancesTab data={data} userId={user.id} reload={reload} onNotice={setNotice} />}
-
-      {view.tab === 'spending' && (
-        <>
-          {spending.rows.length === 0 && <Empty>Nothing spent yet.</Empty>}
-          {spending.rows.length > 0 && (
-            <p>Group total {formatPaise(spending.totalPaise)}, your share {formatPaise(spending.yourPaise)}</p>
+      <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div key={view.tab} className="min-w-0 motion-safe:animate-enter lg:col-span-8">
+          {view.tab === 'expenses' && (
+            <>
+              {expenses.length === 0 && <Empty>No expenses yet. Add the first bill to start splitting.</Empty>}
+              {expenses.length > 0 && (
+                <div aria-hidden="true" className="hidden grid-cols-12 gap-3 border-b border-rule pb-2 md:grid">
+                  <span className="eyebrow col-span-4">Expense</span>
+                  <span className="eyebrow col-span-2">Paid by</span>
+                  <span className="eyebrow col-span-2 text-right">Amount</span>
+                  <span className="eyebrow col-span-2 text-right">My share</span>
+                </div>
+              )}
+              <ul className="divide-y divide-rule border-b border-rule">
+                {expenses.map((e) => {
+                  const share = e.shares.find((s) => s.user_id === user.id)?.share_paise ?? 0;
+                  const tone = share === 0 ? 'text-muted' : e.paid_by === user.id ? 'text-accent' : 'text-danger';
+                  const payer = memberName(people, e.paid_by);
+                  return (
+                    <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-4 md:grid-cols-12 md:items-center">
+                      <div className="md:col-span-4">
+                        <p className="font-semibold">{e.description}</p>
+                        <p className="text-xs text-muted">
+                          <span className="md:hidden">Paid by {payer} · </span>
+                          {categoryLabel(e.category)} · {formatDate(e.spent_on)}
+                        </p>
+                      </div>
+                      <p className="hidden text-sm md:col-span-2 md:block">{payer}</p>
+                      <div className="text-right md:contents">
+                        <p className="font-semibold md:col-span-2 md:text-right">{formatPaise(e.amount_paise)}</p>
+                        <p className={`text-xs md:col-span-2 md:text-right md:text-sm ${tone}`}>
+                          <span className="md:hidden">My share </span>
+                          {formatPaise(share)}
+                        </p>
+                      </div>
+                      {isLocked(e) ? (
+                        <p className="col-span-2 text-xs text-muted md:col-span-12">Includes someone who left, so it can’t be changed.</p>
+                      ) : (
+                        <div className="col-span-2 flex justify-end gap-1 text-sm font-semibold md:col-span-2">
+                          <button className="min-h-11 rounded px-3 text-muted hover:bg-paper-low hover:text-ink" onClick={() => view.openEditor(e.id)}>Edit</button>
+                          <button className="min-h-11 rounded px-3 text-danger hover:bg-danger-soft" disabled={action.busy} onClick={() => remove(e)}>Delete</button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
-          <ul className="space-y-3">
-            {spending.rows.map((row) => (
-              <li key={row.category}>
-                <div className="flex justify-between text-sm">
-                  <span>{row.label}</span>
-                  <span>{formatPaise(row.totalPaise)}</span>
-                </div>
-                <div className="h-2 rounded bg-neutral-200">
-                  <div className="h-2 rounded bg-accent" style={{ width: `${row.percent}%` }} />
-                </div>
+
+          {view.tab === 'balances' && <BalancesTab data={data} userId={user.id} reload={reload} onNotice={setNotice} />}
+
+          {view.tab === 'spending' && (
+            <>
+              <SectionTitle>Spending by category</SectionTitle>
+              {spending.rows.length === 0 && <Empty>Nothing spent yet.</Empty>}
+              {spending.rows.length > 0 && (
+                <p className="py-3 text-sm text-muted">
+                  Group total {formatPaise(spending.totalPaise)}, your share {formatPaise(spending.yourPaise)}
+                </p>
+              )}
+              <ul className="divide-y divide-rule border-y border-rule">
+                {spending.rows.map((row) => (
+                  <li key={row.category} className="space-y-2 py-4">
+                    <div className="flex justify-between text-sm">
+                      <span className="font-semibold">{row.label}</span>
+                      <span>
+                        {formatPaise(row.totalPaise)} <span className="text-muted">({row.percent.toFixed(1)}%)</span>
+                      </span>
+                    </div>
+                    <div className="h-2 bg-paper-high">
+                      <div className="h-2 bg-accent" style={{ width: `${row.percent}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {view.tab === 'activity' && (
+            <>
+              <SectionTitle>Timeline</SectionTitle>
+              <ul className="divide-y divide-rule border-b border-rule">
+                {data.activity.map((a) => (
+                  <li key={a.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                    <p className="text-sm">{a.summary}</p>
+                    <p className="eyebrow shrink-0">{formatDateTime(a.created_at)}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {view.tab === 'members' && <MembersTab group={group} userId={user.id} reload={reload} />}
+        </div>
+
+        <aside className="hidden rounded border border-rule bg-paper-low p-4 lg:sticky lg:top-4 lg:col-span-4 lg:block">
+          <h2 className="border-b border-rule pb-2 text-xl font-semibold">Who pays whom</h2>
+          {data.balances.transfers.length === 0 && <p className="pt-3 text-sm text-muted">Nothing left to pay.</p>}
+          <ul className="divide-y divide-rule text-sm">
+            {data.balances.transfers.map((t) => (
+              <li key={`${t.from_user_id}-${t.to_user_id}`} className="flex justify-between gap-3 py-3">
+                <span>{betweenText(people, t.from_user_id, t.to_user_id, user.id, 'pays')}</span>
+                <strong>{formatPaise(t.amount_paise)}</strong>
               </li>
             ))}
           </ul>
-        </>
-      )}
-
-      {view.tab === 'activity' && (
-        <ul className="divide-y divide-neutral-200">
-          {data.activity.map((a) => (
-            <li key={a.id} className="py-2">
-              <p>{a.summary}</p>
-              <p className="text-sm text-neutral-600">{formatDateTime(a.created_at)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {view.tab === 'members' && (
-        <MembersTab group={group} userId={user.id} reload={reload} />
-      )}
-      </div>
-
-      <aside className="hidden space-y-2 rounded border border-neutral-300 p-4 lg:block">
-        <h2 className="font-semibold">Summary</h2>
-        <p className={myNet < 0 ? 'text-danger' : ''}>{netText(myNet, 'you')}</p>
-        <ul className="space-y-1 text-sm">
-          {data.balances.transfers.map((t) => (
-            <li key={`${t.from_user_id}-${t.to_user_id}`}>
-              {betweenText(people, t.from_user_id, t.to_user_id, user.id, 'pays')} {formatPaise(t.amount_paise)}
-            </li>
-          ))}
-        </ul>
-        {data.balances.transfers.length > 0 && (
-          <button className="text-sm text-accent underline" onClick={() => view.openTab('balances')}>
-            Settle up
-          </button>
-        )}
-      </aside>
+          {data.balances.transfers.length > 0 && view.tab !== 'balances' && (
+            <button className="min-h-11 text-sm font-semibold text-accent underline" onClick={() => view.openTab('balances')}>
+              View balances
+            </button>
+          )}
+        </aside>
       </div>
     </div>
   );

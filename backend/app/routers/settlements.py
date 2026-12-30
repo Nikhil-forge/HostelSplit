@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.deps import CurrentUser, DbDep, MemberGroup
 from app.models import Settlement, utcnow
-from app.queries import group_members, record_activity, rupees
+from app.queries import group_members, record_activity, money
 from app.schemas import MAX_ID, SettlementIn, SettlementOut
 
 router = APIRouter(prefix="/api/groups/{gid}/settlements")
@@ -77,7 +77,7 @@ def create_settlement(
     record_activity(
         db, gid, me, "settlement_recorded",
         f"{name} recorded that {members[payer]} paid {members[receiver]} "
-        f"₹{rupees(body.amount_paise)}",
+        f"{money(body.amount_paise)}",
     )
     try:
         db.commit()
@@ -112,7 +112,7 @@ def act(
     if changed.rowcount == 1:
         record_activity(
             db, gid, me, f"settlement_{status}",
-            f"{name} {status} a payment of ₹{rupees(s.amount_paise)}",
+            f"{name} {status} a payment of {money(s.amount_paise)}",
         )
         db.commit()
     else:

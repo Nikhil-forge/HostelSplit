@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.balances import equal_shares
 from app.deps import CurrentUser, DbDep, MemberGroup
 from app.models import Expense, ExpenseShare, utcnow
-from app.queries import group_members, record_activity, rupees
+from app.queries import group_members, record_activity, money
 from app.schemas import MAX_ID, ExpenseCreateIn, ExpenseIn, ExpenseOut, ExpenseUpdateIn, ShareOut
 
 router = APIRouter(prefix="/api/groups/{gid}/expenses")
@@ -111,7 +111,7 @@ def create_expense(
     db.add(expense)
     record_activity(
         db, gid, user_id, "expense_added",
-        f"{name} added {body.description} (₹{rupees(body.amount_paise)})",
+        f"{name} added {body.description} ({money(body.amount_paise)})",
     )
     try:
         db.commit()
@@ -137,7 +137,7 @@ def edit_expense(
     if expense.description != body.description:
         changes.append(f"name {expense.description} → {body.description}")
     if expense.amount_paise != body.amount_paise:
-        changes.append(f"amount ₹{rupees(expense.amount_paise)} → ₹{rupees(body.amount_paise)}")
+        changes.append(f"amount {money(expense.amount_paise)} → {money(body.amount_paise)}")
     if expense.paid_by != body.paid_by:
         changes.append(f"payer {members[expense.paid_by]} → {members[body.paid_by]}")
     if {s.user_id: s.share_paise for s in expense.shares} != shares:
@@ -167,7 +167,7 @@ def delete_expense(
     gid, user_id, name = group.id, user.id, user.name
     expense = _find(db, gid, eid)
     _require_present(db, gid, expense)
-    summary = f"{name} deleted {expense.description} (₹{rupees(expense.amount_paise)})"
+    summary = f"{name} deleted {expense.description} ({money(expense.amount_paise)})"
     if not 0 < version <= MAX_ID:
         raise HTTPException(409, STALE)
     _claim(db, expense, version, deleted_at=utcnow())

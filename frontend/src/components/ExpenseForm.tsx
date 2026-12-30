@@ -20,13 +20,13 @@ export function ExpenseForm(props: ExpenseFormOptions) {
 
   return (
     <form
-      className="mx-auto max-w-md space-y-3"
+      className="mx-auto max-w-xl space-y-4 motion-safe:animate-enter"
       onSubmit={(event) => {
         event.preventDefault();
         form.submit();
       }}
     >
-      <h2 className="text-lg font-semibold">{props.expense ? 'Edit expense' : 'Add expense'}</h2>
+      <h1 className="border-b border-rule pb-4 text-3xl font-semibold">{props.expense ? 'Edit expense' : 'Add expense'}</h1>
       <Field label="Description">
         <input className={inputClass} value={draft.description} onChange={(e) => update({ description: e.target.value })} maxLength={120} />
       </Field>
@@ -48,30 +48,30 @@ export function ExpenseForm(props: ExpenseFormOptions) {
           <input className={inputClass} type="date" value={draft.spentOn} onChange={(e) => update({ spentOn: e.target.value })} />
         </Field>
       </div>
-      <fieldset className="space-y-2">
-        <legend className="mb-1 text-sm text-neutral-600">Split</legend>
-        <div className="flex gap-4">
+      <fieldset className="divide-y divide-rule border-y border-rule">
+        <legend className="sr-only">Split</legend>
+        <div className="flex gap-1 py-3">
           {(['equal', 'custom'] as const).map((type) => (
-            <label key={type} className="flex items-center gap-2">
-              <input type="radio" name="split" checked={draft.splitType === type} onChange={() => update({ splitType: type })} />
+            <label key={type} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded border border-rule text-sm font-semibold has-checked:border-accent has-checked:bg-paper-high has-checked:text-accent">
+              <input className="accent-accent" type="radio" name="split" checked={draft.splitType === type} onChange={() => update({ splitType: type })} />
               {type === 'equal' ? 'Equally' : 'Custom amounts'}
             </label>
           ))}
         </div>
         {props.members.map((m) =>
           equal ? (
-            <label key={m.id} className="flex items-center gap-2 py-1">
-              <input type="checkbox" checked={draft.participantIds.includes(m.id)} onChange={(e) => toggle(m, e.target.checked)} />
-              <span className="flex-1">{m.name}</span>
-              <span className="text-sm text-neutral-600">
+            <label key={m.id} className="flex min-h-12 items-center gap-3">
+              <input className="size-5 accent-accent" type="checkbox" checked={draft.participantIds.includes(m.id)} onChange={(e) => toggle(m, e.target.checked)} />
+              <span className="min-w-0 flex-1">{m.name}</span>
+              <span className="text-sm text-muted">
                 {formatPaise(form.equalPreview.find((s) => s.user_id === m.id)?.share_paise ?? 0)}
               </span>
             </label>
           ) : (
-            <label key={m.id} className="flex items-center gap-2">
-              <span className="flex-1">{m.name}</span>
+            <label key={m.id} className="flex items-center gap-3 py-2">
+              <span className="min-w-0 flex-1">{m.name}</span>
               <input
-                className={`${inputClass} max-w-32`}
+                className={`${inputClass} max-w-28 shrink-0 text-right`}
                 inputMode="decimal"
                 value={draft.customShares[m.id] ?? ''}
                 onChange={(e) => update({ customShares: { ...draft.customShares, [m.id]: e.target.value } })}
@@ -80,14 +80,14 @@ export function ExpenseForm(props: ExpenseFormOptions) {
           ),
         )}
         {!equal && remaining !== null && (
-          <p className="text-sm text-neutral-600">
+          <p className={`py-2 text-right text-sm font-semibold ${remaining === 0 ? 'text-accent' : 'text-danger'}`}>
             {remaining >= 0 ? `Remaining: ${formatPaise(remaining)}` : `Over by ${formatPaise(-remaining)}`}
           </p>
         )}
       </fieldset>
       <ErrorText>{form.error}</ErrorText>
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" disabled={form.busy}>{form.busy ? 'Saving…' : 'Save'}</Button>
+      <div className="flex flex-col gap-2 sm:flex-row-reverse">
+        <Button type="submit" variant="primary" disabled={form.busy}>{form.busy ? 'Saving…' : 'Save expense'}</Button>
         <Button onClick={props.onDone}>Cancel</Button>
       </div>
     </form>

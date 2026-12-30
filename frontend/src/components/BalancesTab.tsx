@@ -10,7 +10,7 @@ import { formatPaise, paiseToInput } from '../lib/money';
 import { actionsFor, recentlyConfirmed } from '../lib/settlement';
 import type { PaymentDraft } from '../lib/settlement';
 import { betweenText, netText } from '../lib/text';
-import { Button, Empty, ErrorText, Field, inputClass } from './ui';
+import { Balance, Button, Empty, ErrorText, Field, inputClass, SectionTitle } from './ui';
 
 interface Props {
   data: GroupData;
@@ -38,20 +38,22 @@ export function BalancesTab({ data, userId, reload, onNotice }: Props) {
     );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <section>
-        <h2 className="font-semibold">Who pays whom</h2>
+        <SectionTitle>Who pays whom</SectionTitle>
         {data.balances.transfers.length === 0 && <Empty>Everyone is settled up.</Empty>}
-        <ul className="divide-y divide-neutral-200">
+        <ul className="divide-y divide-rule border-b border-rule">
           {data.balances.transfers.map((t) => {
             const mine = t.from_user_id === userId || t.to_user_id === userId;
             return (
-              <li key={`${t.from_user_id}-${t.to_user_id}`} className="flex items-center justify-between gap-2 py-2">
-                <span>
+              <li key={`${t.from_user_id}-${t.to_user_id}`} className="flex items-center justify-between gap-3 py-3">
+                <span className="min-w-0">
                   {betweenText(people, t.from_user_id, t.to_user_id, userId, 'pays')} <strong>{formatPaise(t.amount_paise)}</strong>
                 </span>
                 {mine && (
                   <Button
+                    className="shrink-0"
+                    variant="primary"
                     onClick={() =>
                       setPayment({
                         direction: t.from_user_id === userId ? 'paid' : 'received',
@@ -88,28 +90,31 @@ export function BalancesTab({ data, userId, reload, onNotice }: Props) {
       </section>
 
       <section>
-        <h2 className="font-semibold">Balances</h2>
+        <SectionTitle>Balances</SectionTitle>
         <ul>
           {data.balances.balances.map((b) => (
-            <li key={b.user_id} className="flex justify-between py-1">
-              <span>{b.name}</span>
-              <span className={b.net_paise < 0 ? 'text-danger' : ''}>{netText(b.net_paise, 'them')}</span>
+            <li key={b.user_id} className="flex justify-between gap-3 py-3">
+              <span className="min-w-0">{b.name}</span>
+              <span className="shrink-0 text-right">
+                <Balance paise={b.net_paise} className="block font-semibold" />
+                <span className="text-xs text-muted">{netText(b.net_paise, 'them')}</span>
+              </span>
             </li>
           ))}
         </ul>
       </section>
 
       <section>
-        <h2 className="font-semibold">Payments</h2>
+        <SectionTitle>Payments</SectionTitle>
         <ErrorText>{error}</ErrorText>
         {data.settlements.length === 0 && <Empty>No payments recorded yet.</Empty>}
-        <ul className="divide-y divide-neutral-200">
-          {data.settlements.map((s) => (
-            <li key={s.id} className="py-2">
+        <ul className="divide-y divide-rule border-b border-rule">
+          {[...data.settlements].sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending')).map((s) => (
+            <li key={s.id} className="py-3">
               <p>
                 {betweenText(people, s.from_user_id, s.to_user_id, userId, 'paid')} <strong>{formatPaise(s.amount_paise)}</strong>
               </p>
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-muted">
                 {s.status === 'pending' ? 'waiting to be confirmed' : s.status} · {formatDateTime(s.created_at)}
               </p>
               {actionsFor(s, userId).includes('confirm') &&
@@ -119,9 +124,9 @@ export function BalancesTab({ data, userId, reload, onNotice }: Props) {
                   </p>
                 )}
               {actionsFor(s, userId).length > 0 && (
-                <div className="mt-1 flex gap-2">
+                <div className="mt-2 flex gap-2">
                   {actionsFor(s, userId).map((action) => (
-                    <Button key={action} disabled={busy} variant={action === 'confirm' ? 'primary' : 'plain'} onClick={() => act(s, action)}>
+                    <Button key={action} disabled={busy} variant={action === 'confirm' ? 'primary' : action === 'reject' ? 'danger' : 'plain'} onClick={() => act(s, action)}>
                       {ACTION_LABEL[action]}
                     </Button>
                   ))}
@@ -140,7 +145,7 @@ function PaymentForm(props: PaymentFormOptions) {
   const { draft, update } = form;
   return (
     <form
-      className="mt-3 max-w-md space-y-3 rounded border border-neutral-300 p-3"
+      className="mt-3 max-w-md space-y-3 rounded border border-rule bg-paper-low p-4"
       onSubmit={(event) => {
         event.preventDefault();
         form.submit();
@@ -160,7 +165,7 @@ function PaymentForm(props: PaymentFormOptions) {
       <Field label="Amount (₹)">
         <input className={inputClass} inputMode="decimal" value={draft.amount} onChange={(e) => update({ amount: e.target.value })} />
       </Field>
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-muted">
         This only records a payment made outside the app.
         {draft.direction === 'paid' && ' It counts once the receiver confirms it.'}
       </p>

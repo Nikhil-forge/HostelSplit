@@ -30,7 +30,8 @@ function split(paise: number) {
 
 export function formatPaise(paise: number): string {
   const { rupees, fraction } = split(paise);
-  return `${paise < 0 ? '-' : ''}₹${rupees.toLocaleString('en-IN')}.${fraction}`;
+  const decimals = fraction === '00' ? '' : `.${fraction}`;
+  return `${paise < 0 ? '-' : ''}₹${rupees.toLocaleString('en-IN')}${decimals}`;
 }
 
 /** Plain text for pre-filling an amount field. Expects zero or more. */

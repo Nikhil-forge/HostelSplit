@@ -26,11 +26,16 @@ function Invite({ code }: { code: string }) {
   if (invite.data.already_member) return <Navigate to={`/groups/${invite.data.group_id}`} replace />;
 
   return (
-    <div className="mx-auto max-w-sm space-y-3 sm:pt-10">
-      <h1 className="text-xl font-semibold">Join {invite.data.name}?</h1>
-      <p className="text-neutral-600">Members so far: {invite.data.member_count}</p>
+    <div className="mx-auto max-w-sm space-y-4 border-y border-rule py-8 sm:mt-20">
+      <p className="eyebrow">Group invite</p>
+      <h1 className="text-4xl font-semibold">Join {invite.data.name}</h1>
+      <p className="flex justify-between border-y border-rule py-3 text-sm">
+        <span>Current members</span>
+        <strong>{invite.data.member_count}</strong>
+      </p>
       <Button
         variant="primary"
+        className="w-full"
         disabled={busy}
         onClick={() =>
           void run(async () => {
@@ -42,6 +47,7 @@ function Invite({ code }: { code: string }) {
         Join group
       </Button>
       <ErrorText>{error}</ErrorText>
+      <Link className="block text-center text-sm font-semibold underline" to="/">Cancel</Link>
     </div>
   );
 }

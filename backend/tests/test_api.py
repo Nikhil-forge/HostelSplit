@@ -6,6 +6,13 @@ from conftest import expense, login, nets
 
 from app.balances import equal_shares, simplify
 from app.config import ConfigError, load_settings
+from app.queries import money
+
+
+def test_amounts_use_indian_grouping():
+    assert [money(p) for p in (0, 50, 184500, 98765432, 1_000_000_000)] == [
+        "₹0", "₹0.50", "₹1,845", "₹9,87,654.32", "₹1,00,00,000",
+    ]
 
 
 def test_equal_shares_add_up():

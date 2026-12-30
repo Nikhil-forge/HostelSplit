@@ -55,20 +55,20 @@ export function MembersTab({ group, userId, reload }: Props) {
     });
 
   return (
-    <div className="max-w-md space-y-5">
+    <div className="max-w-xl space-y-8">
       <ErrorText>{error}</ErrorText>
-      <ul className="divide-y divide-neutral-200">
+      <ul className="divide-y divide-rule border-y border-rule">
         {group.members.map((member) => (
-          <li key={member.id} className="flex items-center justify-between gap-2 py-2">
-            <span>
+          <li key={member.id} className="flex items-center justify-between gap-2 py-3">
+            <span className="min-w-0">
               {member.name}
-              <span className="text-sm text-neutral-600">
+              <span className="text-sm text-muted">
                 {member.id === userId ? ' (you)' : ''}
                 {member.id === group.owner_id ? ' · owner' : ''}
               </span>
             </span>
             {isOwner && member.id !== userId && (
-              <Button variant="danger" disabled={busy} aria-label={`Remove ${member.name}`} onClick={() => remove(member)}>
+              <Button className="shrink-0" variant="danger" disabled={busy} aria-label={`Remove ${member.name}`} onClick={() => remove(member)}>
                 Remove
               </Button>
             )}
@@ -77,7 +77,7 @@ export function MembersTab({ group, userId, reload }: Props) {
       </ul>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">Invite link</h2>
+        <h2 className="text-xl font-semibold">Invite link</h2>
         <input className={inputClass} readOnly value={link} aria-label="Invite link" onFocus={(e) => e.target.select()} />
         <div className="flex gap-2">
           <Button onClick={() => void invite.copy()}>{invite.status === 'copied' ? 'Copied' : 'Copy'}</Button>
@@ -93,7 +93,7 @@ export function MembersTab({ group, userId, reload }: Props) {
             rename();
           }}
         >
-          <h2 className="font-semibold">Group name</h2>
+          <h2 className="text-xl font-semibold">Group name</h2>
           <div className="flex gap-2">
             <input className={inputClass} aria-label="Group name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
             <Button type="submit" disabled={busy || !name.trim() || name.trim() === group.name}>Rename</Button>
@@ -103,13 +103,13 @@ export function MembersTab({ group, userId, reload }: Props) {
 
       <section className="space-y-1">
         <Button variant="danger" disabled={busy} onClick={leave}>Leave group</Button>
-        <p className="text-sm text-neutral-600">You can leave once your balance is zero.</p>
+        <p className="text-sm text-muted">You can leave once your balance is zero.</p>
       </section>
 
       {isOwner && (
         <section className="space-y-1">
           <Button variant="danger" disabled={busy} onClick={destroy}>Delete group</Button>
-          <p className="text-sm text-neutral-600">Removes it for everyone. All balances must be zero.</p>
+          <p className="text-sm text-muted">Removes it for everyone. All balances must be zero.</p>
         </section>
       )}
     </div>

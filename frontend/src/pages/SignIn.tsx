@@ -15,9 +15,10 @@ export function SignIn() {
   });
 
   return (
-    <div className="mx-auto max-w-sm space-y-4 sm:pt-10">
-      <h1 className="text-xl font-semibold">Sign in</h1>
-      <p className="text-neutral-600">Split shared expenses with your room, trip or project group.</p>
+    <div className="mx-auto max-w-sm space-y-4 border-y border-rule py-8 sm:mt-20">
+      <p className="eyebrow">Hostel and trip ledger</p>
+      <h1 className="text-4xl font-semibold">Sign in</h1>
+      <p className="text-muted">Split room bills, mess groceries and trip costs without the spreadsheet.</p>
       {GOOGLE_CLIENT_ID ? (
         <>
           <div ref={google.container} className="min-h-11" />

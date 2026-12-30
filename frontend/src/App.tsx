@@ -1,4 +1,4 @@
-import { Link, Route, Routes, useNavigate } from 'react-router';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { signOut } from './auth/session';
 import { useServerSlow } from './hooks/useServerSlow';
 import { useSession } from './hooks/useSession';
@@ -11,27 +11,38 @@ export function App() {
   const session = useSession();
   const slow = useServerSlow();
   const navigate = useNavigate();
+  const home = useLocation().pathname === '/';
   // Go home first, so the next person to sign in does not land on this user's page.
   const leave = () => {
     void navigate('/', { replace: true });
     signOut();
   };
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
-      <header className="flex items-center justify-between border-b border-neutral-200 py-3">
-        <Link to="/" className="text-lg font-semibold">HostelSplit</Link>
+    <div className="mx-auto max-w-7xl px-4 pb-16 md:px-12">
+      <header className="flex items-center justify-between gap-3 border-b border-rule py-3 md:py-5">
+        <div className="flex items-center gap-4">
+          <Link to="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold">
+            HostelSplit
+          </Link>
+          {session && !home && (
+            <Link to="/" className="inline-flex min-h-11 items-center text-sm font-semibold text-muted hover:text-ink">
+              ← Your groups
+            </Link>
+          )}
+        </div>
         {session && (
-          <button className="text-sm text-neutral-600" onClick={leave}>
-            Sign out ({session.user.name})
-          </button>
+          <div className="flex items-center gap-3 text-xs text-muted">
+            <span className="hidden sm:inline">Signed in as {session.user.name}</span>
+            <button className="min-h-11 font-semibold underline" onClick={leave}>Sign out</button>
+          </div>
         )}
       </header>
       {slow && (
-        <p role="status" className="mt-3 text-sm text-neutral-600">
+        <p role="status" className="mt-3 text-sm text-muted">
           The server is waking up. This can take about a minute.
         </p>
       )}
-      <main className="pt-4">
+      <main className="pt-6 md:pt-8">
         {/* The URL is kept while signing in, so invite links still work afterwards. */}
         {!session ? (
           <SignIn />
