@@ -15,13 +15,20 @@ export function SignIn() {
   });
 
   return (
-    <div className="mx-auto max-w-sm space-y-4 border-y border-rule py-8 sm:mt-20">
-      <p className="eyebrow">Hostel and trip ledger</p>
-      <h1 className="text-4xl font-semibold">Sign in</h1>
-      <p className="text-muted">Split room bills, mess groceries and trip costs without the spreadsheet.</p>
+    <div className="surface-panel relative mx-auto mt-8 max-w-lg overflow-hidden p-6 sm:mt-20 sm:p-9">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full border border-accent/10 bg-accent/[0.03] shadow-[0_0_90px_rgba(105,245,208,0.08)]" />
+      <div className="relative space-y-4">
+      <p className="eyebrow text-accent">Shared expenses / simplified</p>
+      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Good accounts.<br /><span className="text-muted">No awkward maths.</span></h1>
+      <p className="max-w-sm text-muted">Keep room bills, groceries, and trip costs in sync with your people.</p>
+      <div className="flex flex-wrap gap-2 py-2 text-[11px] text-muted">
+        <span className="rounded-full border border-rule bg-paper-low px-3 py-1.5">SPLIT FAIRLY</span>
+        <span className="rounded-full border border-rule bg-paper-low px-3 py-1.5">TRACK TOGETHER</span>
+        <span className="rounded-full border border-rule bg-paper-low px-3 py-1.5">SETTLE CLEARLY</span>
+      </div>
       {GOOGLE_CLIENT_ID ? (
         <>
-          <div ref={google.container} className="min-h-11" />
+          <div ref={google.container} className="min-h-11 rounded-lg" />
           {google.status === 'failed' && (
             <p className="text-sm">
               Google sign-in did not load. <Button onClick={google.retry}>Retry</Button>
@@ -35,7 +42,7 @@ export function SignIn() {
       <ErrorText>{error}</ErrorText>
       {DEV_LOGIN && (
         <form
-          className="space-y-3 border-t border-neutral-200 pt-4"
+          className="space-y-3 border-t border-rule pt-4"
           onSubmit={(event) => {
             event.preventDefault();
             void run(async () => setSession(await api.devLogin(name, email)));
@@ -51,6 +58,7 @@ export function SignIn() {
           <Button type="submit" variant="primary" disabled={busy}>Sign in</Button>
         </form>
       )}
+      </div>
     </div>
   );
 }

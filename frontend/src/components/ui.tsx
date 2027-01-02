@@ -3,12 +3,12 @@ import { errorText } from '../api/client';
 import { formatPaise } from '../lib/money';
 
 export const inputClass =
-  'w-full min-h-11 rounded border border-rule bg-paper-low px-3 py-2 text-base focus:border-accent';
+  'w-full min-h-11 rounded-lg border border-rule bg-paper-low/90 px-3 py-2 text-base transition-colors placeholder:text-muted/60 focus:border-accent';
 
 const VARIANTS = {
-  primary: 'bg-accent text-white border-accent hover:bg-accent-strong',
-  plain: 'bg-paper text-ink border-rule hover:bg-paper-low',
-  danger: 'bg-paper text-danger border-danger/50 hover:bg-danger-soft',
+  primary: 'bg-accent text-[#07110f] border-accent hover:bg-accent-strong shadow-[0_0_24px_rgba(105,245,208,0.12)]',
+  plain: 'bg-paper-low text-ink border-rule hover:border-accent/50 hover:bg-paper-high',
+  danger: 'bg-paper-low text-danger border-danger/50 hover:bg-danger-soft',
 };
 
 export function Button({
@@ -20,7 +20,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded border px-4 py-2 text-sm font-semibold transition-colors duration-100 disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-all duration-150 disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

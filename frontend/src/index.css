@@ -5,18 +5,18 @@
 @import '@fontsource/spline-sans-mono/500.css';
 @import 'tailwindcss';
 
-/* Design tokens from DESIGN.md. Change the look here. */
+/* Midnight interface: deep ink, electric mint, and quiet blue-violet light. */
 @theme {
-  --color-accent: #004526;
-  --color-accent-strong: #00391e;
-  --color-danger: #ba1a1a;
-  --color-danger-soft: #ffdad6;
-  --color-paper: #faf7f2;
-  --color-paper-low: #f3efe8;
-  --color-paper-high: #ece8df;
-  --color-ink: #191c19;
-  --color-muted: #494e48;
-  --color-rule: #d4cfc4;
+  --color-accent: #69f5d0;
+  --color-accent-strong: #39dcb4;
+  --color-danger: #ff728e;
+  --color-danger-soft: #3c1e2b;
+  --color-paper: #080b13;
+  --color-paper-low: #101624;
+  --color-paper-high: #192338;
+  --color-ink: #edf3ff;
+  --color-muted: #91a0b8;
+  --color-rule: #26334a;
   --font-sans: 'Recursive', system-ui, sans-serif;
   --font-serif: 'Crimson Pro', Georgia, serif;
   --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
@@ -32,12 +32,21 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
+    background: #080b13;
   }
   body {
     @apply bg-paper text-ink;
     overflow-wrap: break-word;
     font-variant-numeric: tabular-nums;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 14% -12%, rgb(47 103 150 / 18%), transparent 38rem),
+      radial-gradient(ellipse at 94% 8%, rgb(74 44 133 / 14%), transparent 34rem),
+      linear-gradient(rgb(105 245 208 / 2.5%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(105 245 208 / 2.5%) 1px, transparent 1px);
+    background-size: auto, auto, 48px 48px, 48px 48px;
+    background-attachment: fixed;
   }
   h1,
   h2 {
@@ -50,6 +59,21 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+  ::selection { background: #69f5d0; color: #07110f; }
+}
+
+@layer components {
+  .surface-panel {
+    border: 1px solid rgb(117 146 187 / 20%);
+    border-radius: 1rem;
+    background: linear-gradient(145deg, rgb(20 29 47 / 92%), rgb(12 17 29 / 96%));
+    box-shadow: 0 20px 70px rgb(0 0 0 / 20%), inset 0 1px rgb(255 255 255 / 3%);
+  }
+  .surface-soft {
+    border: 1px solid rgb(117 146 187 / 15%);
+    border-radius: .8rem;
+    background: rgb(19 27 43 / 72%);
   }
 }
 

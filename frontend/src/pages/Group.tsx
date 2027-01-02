@@ -101,15 +101,15 @@ function GroupScreen({ groupId }: { groupId: number }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 border-b border-rule pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="surface-panel flex flex-col gap-4 p-5 sm:p-6 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <p className="eyebrow">Group ledger · {group.members.length} member{group.members.length === 1 ? '' : 's'}</p>
-          <h1 className="text-3xl font-semibold md:text-4xl">{group.name}</h1>
-          <p className="text-sm text-muted">{names}</p>
+          <p className="eyebrow text-accent">Shared ledger / {group.members.length} member{group.members.length === 1 ? '' : 's'}</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{group.name}</h1>
+          <p className="mt-1 text-sm text-muted">{names}</p>
         </div>
         <div className="md:text-right">
-          <p className="eyebrow">My balance</p>
-          <Balance paise={myNet} className="block font-serif text-4xl font-semibold md:text-6xl" />
+          <p className="eyebrow">Your balance</p>
+          <Balance paise={myNet} className="block font-serif text-4xl font-semibold md:text-5xl" />
           <p className="text-sm text-muted">{netText(myNet, 'you')} · total spend {formatPaise(spending.totalPaise)}</p>
         </div>
       </div>
@@ -130,13 +130,13 @@ function GroupScreen({ groupId }: { groupId: number }) {
       <ErrorText>{action.error}</ErrorText>
       {error ? <LoadError error={error} retry={reload} /> : null}
 
-      <nav className="flex justify-between gap-1 border-b border-rule sm:justify-start sm:gap-8">
+      <nav className="flex justify-between gap-1 overflow-x-auto rounded-xl border border-rule bg-paper-low/80 p-1 sm:justify-start sm:gap-1">
         {TABS.map((tab) => (
           <button
             key={tab}
             onClick={() => view.openTab(tab)}
             aria-current={view.tab === tab ? 'page' : undefined}
-            className={`min-h-11 border-b-2 text-xs font-semibold capitalize sm:text-sm ${view.tab === tab ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-ink'}`}
+            className={`min-h-10 rounded-lg px-3 text-xs font-semibold capitalize transition sm:px-4 sm:text-sm ${view.tab === tab ? 'bg-paper-high text-accent shadow-[inset_0_0_0_1px_rgba(105,245,208,0.14)]' : 'text-muted hover:bg-paper-high/60 hover:text-ink'}`}
           >
             {tab}
           </button>
@@ -239,7 +239,7 @@ function GroupScreen({ groupId }: { groupId: number }) {
           {view.tab === 'members' && <MembersTab group={group} userId={user.id} reload={reload} />}
         </div>
 
-        <aside className="hidden rounded border border-rule bg-paper-low p-4 lg:sticky lg:top-4 lg:col-span-4 lg:block">
+        <aside className="surface-panel hidden p-4 lg:sticky lg:top-4 lg:col-span-4 lg:block">
           <h2 className="border-b border-rule pb-2 text-xl font-semibold">Who pays whom</h2>
           {data.balances.transfers.length === 0 && <p className="pt-3 text-sm text-muted">Nothing left to pay.</p>}
           <ul className="divide-y divide-rule text-sm">

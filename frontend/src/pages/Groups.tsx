@@ -18,34 +18,42 @@ export function Groups() {
   const owed = list.reduce((sum, g) => sum + Math.max(g.your_net_paise, 0), 0);
 
   return (
-    <div className="space-y-6 motion-safe:animate-enter">
-      <div className="flex flex-col gap-4 border-b border-rule pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-7 motion-safe:animate-enter">
+      <div className="surface-panel relative overflow-hidden p-6 sm:p-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border border-accent/10 bg-accent/[0.03] shadow-[0_0_100px_rgba(105,245,208,0.08)]" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">All ledgers</p>
-          <h1 className="text-4xl font-semibold">Your groups</h1>
+          <p className="eyebrow text-accent">Shared space / overview</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight">Your groups</h1>
+          <p className="mt-2 text-sm text-muted">A clear view of everything you share.</p>
           {list.length > 0 && (
-            <p className="text-sm text-muted">You owe {formatPaise(-owe)} · Owed to you {formatPaise(owed)}</p>
+            <p className="mt-4 text-sm text-muted">You owe {formatPaise(-owe)} <span className="px-2 text-rule">/</span> Owed to you {formatPaise(owed)}</p>
           )}
         </div>
         {list.length > 0 && (
-          <div className="sm:text-right">
-            <p className="eyebrow">Overall balance</p>
-            <Balance paise={owed + owe} className="font-serif text-4xl font-semibold md:text-6xl" />
+          <div className="rounded-xl border border-accent/20 bg-accent/[0.04] px-5 py-4 sm:min-w-52 sm:text-right">
+            <p className="eyebrow">Your net position</p>
+            <Balance paise={owed + owe} className="mt-1 block font-serif text-4xl font-semibold md:text-5xl" />
           </div>
         )}
+        </div>
       </div>
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        <section className="lg:col-span-8">
+        <section className="space-y-3 lg:col-span-8">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-lg font-semibold">Active spaces</h2>
+            <span className="font-mono text-xs text-muted">{String(list.length).padStart(2, '0')} TOTAL</span>
+          </div>
           {groups.error ? <LoadError error={groups.error} retry={groups.reload} /> : null}
           {!groups.data && groups.loading && <Loading />}
           {groups.data?.length === 0 && <Empty>No groups yet. Create one, or open an invite link from a friend.</Empty>}
-          <ul className="divide-y divide-rule border-b border-rule">
+          <ul className="space-y-2">
             {list.map((group) => (
-              <li key={group.id}>
-                <Link to={`/groups/${group.id}`} className="flex items-center justify-between gap-3 py-4 hover:bg-paper-low">
+              <li key={group.id} className="surface-soft overflow-hidden transition duration-150 hover:border-accent/35 hover:bg-paper-high/70">
+                <Link to={`/groups/${group.id}`} className="group flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
                   <span className="min-w-0">
-                    <span className="block font-semibold">{group.name}</span>
-                    <span className="text-xs text-muted">{group.member_count} member{group.member_count === 1 ? '' : 's'}</span>
+                    <span className="block font-semibold transition group-hover:text-accent">{group.name}</span>
+                    <span className="mt-1 block font-mono text-[11px] text-muted">{String(group.member_count).padStart(2, '0')} MEMBER{group.member_count === 1 ? '' : 'S'}</span>
                   </span>
                   <span className="text-right">
                     <Balance paise={group.your_net_paise} className="block font-semibold" />
@@ -57,7 +65,7 @@ export function Groups() {
           </ul>
         </section>
         <form
-          className="space-y-3 rounded border border-rule bg-paper-low p-4 lg:col-span-4"
+          className="surface-panel space-y-4 p-5 lg:col-span-4"
           onSubmit={(event) => {
             event.preventDefault();
             void run(async () => {
@@ -66,7 +74,7 @@ export function Groups() {
             });
           }}
         >
-          <h2 className="border-b border-rule pb-2 text-xl font-semibold">Create a new group</h2>
+          <div className="border-b border-rule pb-3"><p className="eyebrow text-accent">Start a shared ledger</p><h2 className="mt-1 text-xl font-semibold">Create a group</h2></div>
           <input className={inputClass} placeholder="Room 12 or Goa trip" aria-label="New group name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} />
           <Button type="submit" variant="primary" className="w-full" disabled={busy || !name.trim()}>Create</Button>
           <ErrorText>{error}</ErrorText>
