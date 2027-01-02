@@ -15,16 +15,15 @@ export function SignIn() {
   });
 
   return (
-    <div className="surface-panel relative mx-auto mt-8 max-w-lg overflow-hidden p-6 sm:mt-20 sm:p-9">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full border border-accent/10 bg-accent/[0.03] shadow-[0_0_90px_rgba(105,245,208,0.08)]" />
-      <div className="relative space-y-4">
-      <p className="eyebrow text-accent">Shared expenses / simplified</p>
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Good accounts.<br /><span className="text-muted">No awkward maths.</span></h1>
-      <p className="max-w-sm text-muted">Keep room bills, groceries, and trip costs in sync with your people.</p>
-      <div className="flex flex-wrap gap-2 py-2 text-[11px] text-muted">
-        <span className="rounded-full border border-rule bg-paper-low px-3 py-1.5">SPLIT FAIRLY</span>
-        <span className="rounded-full border border-rule bg-paper-low px-3 py-1.5">TRACK TOGETHER</span>
-        <span className="rounded-full border border-rule bg-paper-low px-3 py-1.5">SETTLE CLEARLY</span>
+    <div className="surface-panel mx-auto mt-8 max-w-lg p-6 sm:mt-20 sm:p-9">
+      <div className="space-y-4">
+      <p className="eyebrow text-accent">Hostel and trip expenses</p>
+      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Shared expenses,<br /><span className="text-muted">sorted together.</span></h1>
+      <p className="max-w-sm text-muted">Split room bills, groceries, and trip costs without the spreadsheet.</p>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 py-1 text-xs text-muted">
+        <span>Fair splits</span>
+        <span>Clear balances</span>
+        <span>Easy settle-up</span>
       </div>
       {GOOGLE_CLIENT_ID ? (
         <>

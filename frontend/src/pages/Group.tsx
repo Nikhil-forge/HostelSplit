@@ -130,13 +130,13 @@ function GroupScreen({ groupId }: { groupId: number }) {
       <ErrorText>{action.error}</ErrorText>
       {error ? <LoadError error={error} retry={reload} /> : null}
 
-      <nav className="flex justify-between gap-1 overflow-x-auto rounded-xl border border-rule bg-paper-low/80 p-1 sm:justify-start sm:gap-1">
+      <nav className="flex justify-between gap-1 overflow-x-auto rounded-xl border border-rule bg-paper-low p-1 sm:justify-start sm:gap-1">
         {TABS.map((tab) => (
           <button
             key={tab}
             onClick={() => view.openTab(tab)}
             aria-current={view.tab === tab ? 'page' : undefined}
-            className={`min-h-10 rounded-lg px-3 text-xs font-semibold capitalize transition sm:px-4 sm:text-sm ${view.tab === tab ? 'bg-paper-high text-accent shadow-[inset_0_0_0_1px_rgba(105,245,208,0.14)]' : 'text-muted hover:bg-paper-high/60 hover:text-ink'}`}
+            className={`min-h-10 rounded-lg px-3 text-xs font-semibold capitalize transition sm:px-4 sm:text-sm ${view.tab === tab ? 'bg-paper-high text-accent' : 'text-muted hover:bg-paper-high/60 hover:text-ink'}`}
           >
             {tab}
           </button>

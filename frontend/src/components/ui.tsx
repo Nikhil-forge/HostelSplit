@@ -6,7 +6,7 @@ export const inputClass =
   'w-full min-h-11 rounded-lg border border-rule bg-paper-low/90 px-3 py-2 text-base transition-colors placeholder:text-muted/60 focus:border-accent';
 
 const VARIANTS = {
-  primary: 'bg-accent text-[#07110f] border-accent hover:bg-accent-strong shadow-[0_0_24px_rgba(105,245,208,0.12)]',
+  primary: 'bg-accent text-white border-accent hover:bg-accent-strong',
   plain: 'bg-paper-low text-ink border-rule hover:border-accent/50 hover:bg-paper-high',
   danger: 'bg-paper-low text-danger border-danger/50 hover:bg-danger-soft',
 };

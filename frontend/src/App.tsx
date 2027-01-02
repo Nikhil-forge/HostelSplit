@@ -22,7 +22,7 @@ export function App() {
       <header className="flex items-center justify-between gap-3 border-b border-rule/80 py-3 md:py-5">
         <div className="flex items-center gap-4">
           <Link to="/" className="inline-flex min-h-11 items-center gap-3 font-sans text-lg font-semibold tracking-tight">
-            <span className="grid size-9 place-items-center rounded-xl border border-accent/40 bg-accent/10 font-mono text-sm text-accent shadow-[0_0_24px_rgba(105,245,208,0.12)]">H</span>
+            <span className="grid size-9 place-items-center rounded-xl border border-accent/20 bg-accent/5 font-mono text-sm text-accent">H</span>
             <span>hostel<span className="text-accent">/</span>split</span>
           </Link>
           {session && !home && (

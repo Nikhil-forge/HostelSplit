@@ -19,19 +19,18 @@ export function Groups() {
 
   return (
     <div className="space-y-7 motion-safe:animate-enter">
-      <div className="surface-panel relative overflow-hidden p-6 sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border border-accent/10 bg-accent/[0.03] shadow-[0_0_100px_rgba(105,245,208,0.08)]" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="surface-panel p-6 sm:p-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow text-accent">Shared space / overview</p>
+            <p className="eyebrow text-accent">Your shared expenses</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight">Your groups</h1>
-          <p className="mt-2 text-sm text-muted">A clear view of everything you share.</p>
+            <p className="mt-2 text-sm text-muted">Keep track of bills across your groups.</p>
           {list.length > 0 && (
             <p className="mt-4 text-sm text-muted">You owe {formatPaise(-owe)} <span className="px-2 text-rule">/</span> Owed to you {formatPaise(owed)}</p>
           )}
         </div>
         {list.length > 0 && (
-          <div className="rounded-xl border border-accent/20 bg-accent/[0.04] px-5 py-4 sm:min-w-52 sm:text-right">
+          <div className="rounded-xl border border-rule bg-paper-low px-5 py-4 sm:min-w-52 sm:text-right">
             <p className="eyebrow">Your net position</p>
             <Balance paise={owed + owe} className="mt-1 block font-serif text-4xl font-semibold md:text-5xl" />
           </div>
@@ -49,7 +48,7 @@ export function Groups() {
           {groups.data?.length === 0 && <Empty>No groups yet. Create one, or open an invite link from a friend.</Empty>}
           <ul className="space-y-2">
             {list.map((group) => (
-              <li key={group.id} className="surface-soft overflow-hidden transition duration-150 hover:border-accent/35 hover:bg-paper-high/70">
+              <li key={group.id} className="surface-soft overflow-hidden transition duration-150 hover:border-accent/30 hover:bg-paper-low">
                 <Link to={`/groups/${group.id}`} className="group flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
                   <span className="min-w-0">
                     <span className="block font-semibold transition group-hover:text-accent">{group.name}</span>
